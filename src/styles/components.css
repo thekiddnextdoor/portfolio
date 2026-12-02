@@ -393,7 +393,7 @@
 ================================================================ */
 .tile--overview {
   width: 1024px;
-  height: 440px;
+  height: 400px;
   display: flex;
   gap: 24px;
 }
@@ -425,7 +425,7 @@
 .epaper__image {
   flex: none;
   align-self: stretch;
-  width: 380px; /* Figma: 380 × 336 */
+  width: 360px; /* Figma: 360 × 296 */
   border-radius: 8px;
   overflow: hidden;
   background: rgb(30 30 28 / 0.06);
