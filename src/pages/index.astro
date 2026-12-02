@@ -145,7 +145,7 @@ const cvHref = person.cv || "#about";
       const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, ...(text != null ? { textContent: text } : {}) });
       const renderProject = (target, p) => {
         const image = el("div", "epaper__image" + (p.image ? "" : " is-placeholder"));
-        if (p.image) image.append(Object.assign(document.createElement("img"), { src: p.image, alt: "" }));
+        if (p.image) image.append(Object.assign(document.createElement("img"), { src: p.image, alt: p.title, width: 360, height: 296, decoding: "async" }));
         const info = el("div", "epaper__info");
         const heading = el("div", "epaper__heading");
         heading.append(el("h3", "t-title-base-strong", p.title), el("p", "t-title-sm-medium is-secondary", p.subtitle.toUpperCase()));

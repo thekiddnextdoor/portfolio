@@ -24,17 +24,17 @@ export const about = {
 // Shown on the overview e-paper until a project key is pressed.
 export const overviewLoading = "Project preview loading...";
 
-// Placeholder content for the number keys on the overview tile.
+// Content for the number keys on the overview tile (mirrors Figma "flows" frames).
 // `page` is the URL of the project's detail page (e.g. "/projects/house-x/").
 // Leave it empty until the page exists — the details key stays inactive for that project.
-// `image` is an optional preview picture (e.g. "/projects/house-x.jpg" in /public); empty shows a placeholder.
-export const overview = [1, 2, 3].map((n) => ({
-  key: `number-${n}`,
-  title: `Project ${n}`,
-  subtitle: "Type · Year",
-  image: "",
-  page: "",
-  text: [
-    `Placeholder for project ${n}. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.`,
-  ],
-}));
+// `image` is an optional preview picture in /public (360 × 296, shown at 2×); empty shows a placeholder.
+const finnovaText =
+  "As a UX designer in the joint venture between G+D Netcetera and Finnova, I shaped the next generation of Finnova’s retail banking platform. The new web application was built to be scalable and modular, serving the diverse needs of Finnova’s network of 100+ banks.";
+const lorem =
+  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
+
+export const overview = [
+  { key: "number-1", title: "Finnova Digital Banking", subtitle: "Type · Year", image: "/projects/finnova-digital-banking.jpg", page: "", text: [finnovaText] },
+  { key: "number-2", title: "Finnova Digital Banking", subtitle: "Type · Year", image: "", page: "", text: [finnovaText] },
+  { key: "number-3", title: "Project title", subtitle: "Type · Year", image: "", page: "", text: [lorem] },
+];
