@@ -306,9 +306,7 @@
   background: linear-gradient(var(--element-raised-top), var(--element-raised-bottom));
   box-shadow: var(--key-shadow-up);
   will-change: transform;
-  transition:
-    transform 0.462s cubic-bezier(0.5, 0, 0.08, 1), /* short acceleration, long deceleration into the stop */
-    box-shadow 0.22s ease;
+  transition: transform 0.462s cubic-bezier(0.5, 0, 0.08, 1); /* short acceleration, long deceleration into the stop */
   pointer-events: none;
 }
 .segmented__thumb.no-anim { transition: none; }
@@ -320,8 +318,6 @@
   background: linear-gradient(var(--element-inset-top), var(--element-inset-bottom));
   box-shadow: var(--well-shading);
 }
-/* pressing anywhere on the control nudges the key down */
-.segmented:active .segmented__thumb { box-shadow: var(--key-shadow-down); }
 
 .segment {
   all: unset;
