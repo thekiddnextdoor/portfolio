@@ -483,6 +483,14 @@
 .epaper__heading p { margin: 0; }
 .epaper__paper.is-media h3 { color: var(--text-primary-paper); }
 
+/* e-ink refresh (src/scripts/eink.ts): the previous screen lies over the paper and dithers away */
+.epaper { position: relative; }
+.epaper > .eink-layer { position: absolute; flex: none; box-sizing: border-box; margin: 0; overflow: hidden; pointer-events: none; z-index: 3; mask-size: 4px 4px; -webkit-mask-size: 4px 4px; }
+.epaper > .eink-layer[hidden] { display: none; }
+.epaper > .eink-ghost { background: none; box-shadow: none; mix-blend-mode: multiply; }
+.epaper > .eink-ghost::before, .epaper > .eink-ghost::after { content: none; }
+.eink-pending .epaper__paper:not(.eink-ready, .eink-layer) > * { visibility: hidden; }
+
 /* loading dots: ".", "..", "..." then blank, with hard e-ink switches */
 .loading-dots span {
   opacity: 0;
