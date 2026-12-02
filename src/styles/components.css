@@ -548,6 +548,7 @@
   -webkit-font-smoothing: none;
   font-smooth: never;
 }
+.snake:focus { outline: none; }
 .snake button { font: inherit; text-transform: inherit; color: inherit; }
 .snake p { margin: 0; }
 .snake__board { position: relative; flex: 1; min-width: 0; }

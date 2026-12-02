@@ -40,6 +40,9 @@ export function mountSnake(paper: HTMLElement) {
 
   const build = () => {
     root = h("div", "snake");
+    // the screen takes focus while playing, so keys don't light up the focus ring on the details key
+    root.tabIndex = -1;
+    root.setAttribute("aria-label", "Snake game");
     board = h("div", "snake__board");
     canvas = document.createElement("canvas");
     canvas.className = "snake__field";
@@ -70,7 +73,7 @@ export function mountSnake(paper: HTMLElement) {
     finalScore = h("p", "snake__final");
     newGame = h("button", "snake__new", "New game") as HTMLButtonElement;
     newGame.type = "button";
-    newGame.addEventListener("click", () => reset());
+    newGame.addEventListener("click", () => { reset(); root!.focus({ preventScroll: true }); });
     over.append(h("p", "snake__over-title", "Game over"), h("p", "snake__final-label", "Total score"), finalScore, newGame);
     flash = h("div", "snake__flash");
     live = h("p", "visually-hidden");
@@ -178,7 +181,6 @@ export function mountSnake(paper: HTMLElement) {
     root!.classList.add("is-over");
     over.hidden = false;
     live.textContent = `Game over. Total score ${score}.`;
-    newGame.focus({ preventScroll: true });
     refresh();
     draw();
   };
@@ -275,6 +277,7 @@ export function mountSnake(paper: HTMLElement) {
       ro.observe(root!);
       ro.observe(board);
     }
+    root!.focus({ preventScroll: true });
     cols = rows = 0; // force a fresh grid
     state = "ready";
     layout();
