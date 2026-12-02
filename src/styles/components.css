@@ -411,7 +411,25 @@
   overflow: hidden;
   background: rgb(30 30 28 / 0.06);
 }
-.epaper__image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.epaper__image img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.8); /* Figma eink-effect: desaturate 20% */ }
+/* Figma eink-effect: paper-wash (paper tone 22%) + filter-grid (3px, 6%, multiply) */
+.epaper__image { position: relative; }
+.epaper__image::before,
+.epaper__image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.epaper__image::before { background: rgb(230 229 223 / 0.22); }
+.epaper__image::after {
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 2.4px, #1e1e1c 2.4px 3px),
+    repeating-linear-gradient(0deg, transparent 0 2.4px, #1e1e1c 2.4px 3px);
+}
 .epaper__image.is-placeholder {
   background:
     linear-gradient(to top right, transparent calc(50% - 0.5px), rgb(98 96 91 / 0.35) 50%, transparent calc(50% + 0.5px)),
