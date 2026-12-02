@@ -3,6 +3,8 @@
 // E-ink look: low, stepped frame rate, solid graphite cells, a one-step ghost of the
 // vacated tail cell, and a black/white refresh flash on start and game over.
 
+import "@fontsource/press-start-2p/400.css";
+
 type Cell = { x: number; y: number };
 const DIRS: Record<string, Cell> = {
   ArrowUp: { x: 0, y: -1 }, w: { x: 0, y: -1 },
@@ -29,6 +31,7 @@ export function mountSnake(paper: HTMLElement) {
   let cols = 0, rows = 0, ox = 0, oy = 0;
   let snake: Cell[] = [], dir: Cell = { x: 1, y: 0 }, queue: Cell[] = [];
   let food: Cell | null = null, ghost: Cell | null = null, blocked = new Set<string>();
+  let notch = { x: 0, y: 0 }; // top-left cell of the HUD area, which is walled off from the field
   let state: "off" | "ready" | "playing" | "over" = "off";
   let score = 0, timer = 0, ro: ResizeObserver | null = null;
   const key = (c: Cell) => c.x + "," + c.y;
@@ -39,11 +42,11 @@ export function mountSnake(paper: HTMLElement) {
     canvas = document.createElement("canvas");
     canvas.className = "snake__field";
     canvas.setAttribute("aria-hidden", "true");
-    msg = h("p", "snake__msg t-body-lg-medium");
+    msg = h("p", "snake__msg");
     const hud = h("div", "snake__hud");
-    scoreEl = h("p", "snake__score t-title-sm-medium");
+    scoreEl = h("p", "snake__score");
     // direction pad: four on-screen arrow buttons, labelled like the Figma legend
-    const pad = h("div", "snake__pad t-title-sm-medium");
+    const pad = h("div", "snake__pad");
     const arrows = h("div", "snake__arrows");
     arrows.setAttribute("role", "group");
     arrows.setAttribute("aria-label", "Steer the snake");
@@ -51,7 +54,7 @@ export function mountSnake(paper: HTMLElement) {
       const b = h("button", `snake__arrow snake__arrow--${name}`) as HTMLButtonElement;
       b.type = "button";
       b.setAttribute("aria-label", name[0].toUpperCase() + name.slice(1));
-      b.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5 10.5 9h-9z"/></svg>';
+      b.innerHTML = '<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h1v1h1v1h1v1h1v1H0V4h1V3h1V2h1z"/></svg>';
       b.addEventListener("pointerdown", (e) => { e.preventDefault(); input(d); });
       b.addEventListener("click", (e) => { if (e.detail === 0) input(d); }); // keyboard activation
       arrows.append(b);
@@ -63,10 +66,10 @@ export function mountSnake(paper: HTMLElement) {
     over = h("div", "snake__over");
     over.hidden = true;
     finalScore = h("p", "snake__final");
-    newGame = h("button", "snake__new t-button", "New game") as HTMLButtonElement;
+    newGame = h("button", "snake__new", "New game") as HTMLButtonElement;
     newGame.type = "button";
     newGame.addEventListener("click", () => reset());
-    over.append(h("p", "snake__over-title t-title-sm-medium", "Game over"), h("p", "snake__final-label t-body-base-regular", "Total score"), finalScore, newGame);
+    over.append(h("p", "snake__over-title", "Game over"), h("p", "snake__final-label", "Total score"), finalScore, newGame);
     flash = h("div", "snake__flash");
     live = h("p", "visually-hidden");
     live.setAttribute("aria-live", "polite");
@@ -93,12 +96,14 @@ export function mountSnake(paper: HTMLElement) {
     blocked = new Set();
     for (let x = 0; x < nc; x++) for (let y = 0; y < nr; y++) {
       const cx = r.left + ox + x * CELL, cy = r.top + oy + y * CELL;
-      if (cx + CELL > hud.left - 4 && cy + CELL > hud.top - 4) blocked.add(x + "," + y);
+      if (cx + CELL > hud.left - 12 && cy + CELL > hud.top - 12) blocked.add(x + "," + y);
     }
+    notch = { x: nc, y: nr };
+    for (const k of blocked) { const [x, y] = k.split(",").map(Number); notch.x = Math.min(notch.x, x); notch.y = Math.min(notch.y, y); }
     if (nc !== cols || nr !== rows) {
       cols = nc; rows = nr;
       if (state !== "off") reset(false);
-    }
+    } else if (food && blocked.has(key(food))) placeFood();
     draw();
   };
 
@@ -134,7 +139,7 @@ export function mountSnake(paper: HTMLElement) {
     state = "ready";
     root!.classList.remove("is-over");
     over.hidden = true;
-    msg.textContent = "Press an arrow key or WASD to start";
+    msg.textContent = matchMedia("(pointer: coarse)").matches ? "Swipe or tap an arrow" : "Press an arrow key or WASD";
     msg.hidden = false;
     if (withFlash) refresh();
     draw();
@@ -153,7 +158,7 @@ export function mountSnake(paper: HTMLElement) {
     const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
     const eats = food && head.x === food.x && head.y === food.y;
     const body = eats ? snake : snake.slice(0, -1);
-    if (head.x < 0 || head.y < 0 || head.x >= cols || head.y >= rows || body.some((c) => c.x === head.x && c.y === head.y)) {
+    if (head.x < 0 || head.y < 0 || head.x >= cols || head.y >= rows || blocked.has(key(head)) || body.some((c) => c.x === head.x && c.y === head.y)) {
       return gameOver();
     }
     snake.unshift(head);
@@ -199,6 +204,19 @@ export function mountSnake(paper: HTMLElement) {
     for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) {
       if (blocked.has(x + "," + y)) continue;
       ctx.fillRect(ox + x * CELL + CELL / 2 - 1, oy + y * CELL + CELL / 2 - 1, 2, 2);
+    }
+    // wall between the field and the HUD area (bottom right)
+    if (blocked.size) {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = ink2;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const wx = ox + notch.x * CELL + 1, wy = oy + notch.y * CELL + 1;
+      if (notch.x > 0) { ctx.moveTo(wx, oy + rows * CELL); ctx.lineTo(wx, wy); }
+      else ctx.moveTo(ox, wy); // HUD spans the full width (phones): only the top wall
+      ctx.lineTo(ox + cols * CELL, wy);
+      ctx.stroke();
+      ctx.fillStyle = ink;
     }
     // ghost of the cell just vacated (e-ink afterimage)
     if (ghost && !reduceMotion) {
@@ -269,6 +287,7 @@ export function mountSnake(paper: HTMLElement) {
       document.addEventListener("keydown", onKey);
       ro = new ResizeObserver(layout);
       ro.observe(root!);
+      ro.observe(root!.querySelector(".snake__hud")!); // re-measure the walled-off HUD area once the pixel font loads
     }
     cols = rows = 0; // force a fresh grid
     state = "ready";

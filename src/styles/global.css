@@ -35,6 +35,7 @@
   /* fonts */
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-dot: "Doto", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-pixel: "Press Start 2P", ui-monospace, "SF Mono", Menlo, monospace; /* Snake game */
 
   /* effects (ink = #1C1B19) */
   --elevation-tile:
