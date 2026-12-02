@@ -305,11 +305,13 @@
   border-radius: 14.67px;
   background: linear-gradient(var(--element-raised-top), var(--element-raised-bottom));
   box-shadow: var(--key-shadow-up);
-  transform-origin: 50% 60%;
   will-change: transform;
-  transition: box-shadow 0.28s var(--ease-spring);
+  transition:
+    transform 0.34s cubic-bezier(0.65, 0, 0.35, 1), /* ease-in-out: speeds up, then slows down */
+    box-shadow 0.2s ease;
   pointer-events: none;
 }
+.segmented__thumb.no-anim { transition: none; }
 .segmented__thumb::after {
   content: "";
   position: absolute;
@@ -338,9 +340,9 @@
   touch-action: manipulation;
 }
 .segment:focus-visible { outline: 2px solid var(--icon-accent); outline-offset: 2px; border-radius: 12px; }
-/* the new LED lights a beat after the thumb arrives; the old one drops straight away */
+/* the new LED lights as the thumb is about to land; the old one drops straight away */
 .segment .led { transition: background 0.12s ease, box-shadow 0.12s ease; }
-.segment.is-active .led { transition-delay: 0.09s; }
+.segment.is-active .led { transition-delay: 0.18s; }
 
 /* ================================================================
    E-paper (components/e-paper)

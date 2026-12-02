@@ -137,41 +137,17 @@ const cvHref = person.cv || "#about";
       const segmented = document.querySelector(".segmented");
       const thumb = segmented.querySelector(".segmented__thumb");
 
-      // Thumb motion: a damped spring (slight overshoot, settles fast) with a little
-      // stretch / squash while it travels, like a physical switch lever.
-      const SPRING = { stiffness: 520, damping: 29 };
-      let pos = 0, vel = 0, target = 0, raf = 0, lastT = 0;
-      const paint = () => {
-        const s = Math.min(Math.abs(vel) / 2600, 0.14);
-        thumb.style.transform = `translate3d(${pos}px,0,0) scale(${1 + s},${1 - s * 0.7})`;
-      };
-      const tick = (t) => {
-        let dt = Math.min((t - lastT) / 1000, 1 / 30);
-        lastT = t;
-        for (let i = 0; i < 4; i++) {
-          const h = dt / 4;
-          vel += (-SPRING.stiffness * (pos - target) - SPRING.damping * vel) * h;
-          pos += vel * h;
-        }
-        if (Math.abs(vel) < 3 && Math.abs(pos - target) < 0.15) {
-          pos = target; vel = 0; paint(); raf = 0;
-          thumb.classList.remove("is-moving");
-          return;
-        }
-        paint();
-        raf = requestAnimationFrame(tick);
-      };
+      // Thumb motion: plain ease-in-out slide (accelerates, then decelerates; no overshoot).
+      // The transition lives in CSS; here we only set the target and snap when needed.
       const placeThumb = ({ animate = false } = {}) => {
         const active = segmented.querySelector(".segment.is-active");
+        if (!animate || reduceMotion) thumb.classList.add("no-anim");
         thumb.style.width = active.offsetWidth + "px";
-        target = active.offsetLeft;
+        thumb.style.transform = `translate3d(${active.offsetLeft}px,0,0)`;
         if (!animate || reduceMotion) {
-          cancelAnimationFrame(raf); raf = 0;
-          pos = target; vel = 0; paint();
-          return;
+          thumb.getBoundingClientRect(); // commit the snap before re-enabling the transition
+          thumb.classList.remove("no-anim");
         }
-        thumb.classList.add("is-moving");
-        if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick); }
       };
 // e-paper Layout=Media: square image (or placeholder) + title, subtitle, body
       const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, ...(text != null ? { textContent: text } : {}) });
