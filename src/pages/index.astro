@@ -222,6 +222,41 @@ const cvHref = person.cv || "#about";
       );
     </script>
     <script>
+      // Key travel (drams Triple Push Buttons): a press pushes the key in, and it stays in for at
+      // least 300ms (longer while held), then springs back. Latched keys keep is-pressed.
+      const HOLD = 300;
+      const press = (key) => {
+        if (key.getAttribute("aria-disabled") === "true") return null;
+        clearTimeout(key._release);
+        key.classList.add("is-down");
+        const t0 = performance.now();
+        return () => {
+          key._release = setTimeout(() => key.classList.remove("is-down"), Math.max(0, t0 + HOLD - performance.now()));
+        };
+      };
+      document.querySelectorAll(".key").forEach((key) => {
+        key.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0) return;
+          const release = press(key);
+          if (!release) return;
+          const up = () => {
+            release();
+            window.removeEventListener("pointerup", up);
+            window.removeEventListener("pointercancel", up);
+          };
+          window.addEventListener("pointerup", up);
+          window.addEventListener("pointercancel", up);
+        });
+        key.addEventListener("keydown", (e) => {
+          if (e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
+          const release = press(key);
+          if (!release) return;
+          if (e.key === "Enter") release(); // Enter clicks on keydown, so there is no hold
+          else key.addEventListener("keyup", release, { once: true });
+        });
+      });
+    </script>
+    <script>
       import "../scripts/snake";
     </script>
   </body>
