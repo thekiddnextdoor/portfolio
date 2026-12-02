@@ -53,10 +53,10 @@ export function eink(paper: HTMLElement, change: () => void, { blank = false } =
   const frames: [number, () => void][] = [];
   const at = (ms: number, fn: () => void) => frames.push([ms, fn]);
   // redraw in dither steps, then let the afterimage fade
-  for (let k = 2; k <= 14; k += 2) at(59.8, () => { const m = mask(k); old.style.maskImage = m; old.style.webkitMaskImage = m; });
-  at(129, () => { old.hidden = true; ghost.style.opacity = "0.09"; });
-  at(147, () => (ghost.style.opacity = "0.05"));
-  at(166, () => (ghost.style.opacity = "0.025"));
+  for (let k = 2; k <= 14; k += 2) at(59.5, () => { const m = mask(k); old.style.maskImage = m; old.style.webkitMaskImage = m; });
+  at(128, () => { old.hidden = true; ghost.style.opacity = "0.09"; });
+  at(146.5, () => (ghost.style.opacity = "0.05"));
+  at(164.5, () => (ghost.style.opacity = "0.025"));
   at(0, () => run.layers.forEach((l) => l.remove()));
 
   let i = 0;
@@ -78,7 +78,7 @@ const draw = (paper: HTMLElement) => {
 };
 const intro = () => {
   draw(about);
-  setTimeout(() => draw(overview), 166);
+  setTimeout(() => draw(overview), 165);
 };
 (window as any).eink = eink;
 // the game takes over the screen at once
