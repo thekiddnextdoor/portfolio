@@ -1,0 +1,207 @@
+---
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/doto/700.css";
+import "../styles/global.css";
+import "../styles/components.css";
+import Key from "../components/Key.astro";
+import EPaper from "../components/EPaper.astro";
+import { person, greetings, about, overview, overviewLoading } from "../data/content";
+
+const cvHref = person.cv || "#about";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Alexander Ni — Design Portfolio</title>
+    <meta name="description" content="Alexander Ni — designer with a background in architecture (MSc ETH), working in user experience and product design." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <!-- shared emboss filter for icons (inner shadow 0 0.96 0.96 / 25%) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="emboss" x="-10%" y="-10%" width="120%" height="120%">
+        <feOffset in="SourceAlpha" dy="0.96" result="off" />
+        <feGaussianBlur in="off" stdDeviation="0.48" result="blur" />
+        <feComposite in="SourceAlpha" in2="blur" operator="arithmetic" k2="1" k3="-1" result="inner" />
+        <feFlood flood-color="#000" flood-opacity="0.25" />
+        <feComposite in2="inner" operator="in" result="shadow" />
+        <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="shadow" /></feMerge>
+      </filter>
+    </svg>
+
+    <main class="hero">
+      <h1 class="visually-hidden">{person.name} — Design Portfolio</h1>
+      <div class="tiles">
+
+      <!-- tiles/contact -->
+      <section class="tile tile--contact" aria-label="Contact">
+        <div class="contact__top">
+          <div class="lcd">
+            <p class="lcd__screen">
+              <span class="lcd__line" aria-hidden="true"><span class="lcd__text" id="lcd">{greetings[0]}</span><span class="lcd__cursor"></span></span>
+              <span class="visually-hidden" id="lcd-sr" aria-live="polite">{greetings[0]}</span>
+            </p>
+          </div>
+          <div class="power">
+            <span class="power__label">Power</span>
+            <span class="power__led" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="contact__controls">
+          <Key icon="dot" label="Next message" shape="round" tray data-action="next-greeting" />
+          <div class="tray tray--group" role="group" aria-label="Links">
+            <Key icon="document" label="Curriculum vitae" href={cvHref} data-action="show-cv" />
+            <Key icon="mail" label={`Email ${person.email}`} href={`mailto:${person.email}`} />
+            <Key icon="linkedin" label="LinkedIn profile" href={person.linkedin} external />
+          </div>
+        </div>
+      </section>
+
+      <!-- tiles/about -->
+      <section class="tile tile--about" id="about" aria-label="About">
+        <header class="about__header">
+          <div class="about__title">
+            <h2 class="t-title-base-strong">{person.name}</h2>
+            <p class="t-title-sm-medium about__subtitle">{person.subtitle.toUpperCase()}</p>
+          </div>
+          <div class="segmented no-anim" role="tablist" aria-label="About sections">
+            <span class="segmented__thumb" aria-hidden="true"></span>
+            <button class="segment is-active" role="tab" aria-selected="true" data-tab="about" type="button">
+              <span class="segment__well"><span class="led" aria-hidden="true"></span><span class="t-button">About</span></span>
+            </button>
+            <button class="segment" role="tab" aria-selected="false" data-tab="cv" type="button">
+              <span class="segment__well"><span class="led" aria-hidden="true"></span><span class="t-button">CV</span></span>
+            </button>
+          </div>
+        </header>
+        <EPaper id="about-text" paragraphs={about.about} label="About text" />
+      </section>
+
+      <!-- tiles/overview -->
+      <section class="tile tile--overview" aria-label="Overview">
+        <div class="overview__controls">
+          <div class="tray tray--group tray--vertical" role="group" aria-label="Projects">
+            {overview.map((item, i) => (
+              <Key icon={item.key} label={item.title} indicator data-project={String(i)} />
+            ))}
+          </div>
+          <Key icon="details" label="Open project details" shape="round" tray data-action="project-details" aria-disabled="true" />
+        </div>
+        <EPaper id="overview-text" paragraphs={[overviewLoading]} textStyle="t-body-lg-medium" secondary loadingDots label="Project description" />
+      </section>
+      </div>
+    </main>
+
+    <script define:vars={{ greetings, about, overview }}>
+      // Contact: LCD greeting is typed out; round key cycles to the next one
+      const lcd = document.getElementById("lcd");
+      const lcdSr = document.getElementById("lcd-sr");
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let typing = 0;
+      const typeOut = (text) => {
+        const run = ++typing;
+        lcdSr.textContent = text;
+        if (reduceMotion) { lcd.textContent = text; return; }
+        lcd.textContent = "";
+        lcd.parentElement.classList.add("is-typing");
+        let i = 0;
+        const step = () => {
+          if (run !== typing) return;
+          lcd.textContent = text.slice(0, ++i);
+          if (i < text.length) {
+            const ch = text[i - 1];
+            setTimeout(step, ch === "\n" || ch === "," ? 260 : 70 + Math.random() * 60);
+          } else {
+            lcd.parentElement.classList.remove("is-typing");
+          }
+        };
+        setTimeout(step, 250);
+      };
+      let g = 0;
+      typeOut(greetings[0]);
+      document.querySelector('[data-action="next-greeting"]')?.addEventListener("click", () => {
+        g = (g + 1) % greetings.length;
+        typeOut(greetings[g]);
+      });
+
+      // About: segmented control switches the e-paper text
+      const aboutText = document.getElementById("about-text");
+      const segs = [...document.querySelectorAll(".segment")];
+      const render = (el, paras) => {
+        el.replaceChildren(...paras.map((t) => Object.assign(document.createElement("p"), { className: "t-body-base-regular", textContent: t })));
+      };
+      const segmented = document.querySelector(".segmented");
+      const thumb = segmented.querySelector(".segmented__thumb");
+      const placeThumb = () => {
+        const active = segmented.querySelector(".segment.is-active");
+        thumb.style.setProperty("--thumb-x", active.offsetLeft + "px");
+        thumb.style.width = active.offsetWidth + "px";
+      };
+      // e-paper Layout=Media: square image (or placeholder) + title, subtitle, body
+      const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, ...(text != null ? { textContent: text } : {}) });
+      const renderProject = (target, p) => {
+        const image = el("div", "epaper__image" + (p.image ? "" : " is-placeholder"));
+        if (p.image) image.append(Object.assign(document.createElement("img"), { src: p.image, alt: "" }));
+        const info = el("div", "epaper__info");
+        const heading = el("div", "epaper__heading");
+        heading.append(el("h3", "t-title-base-strong", p.title), el("p", "t-title-sm-medium is-secondary", p.subtitle.toUpperCase()));
+        const body = el("div", "epaper__body");
+        body.append(...p.text.map((t) => el("p", "t-body-base-regular", t)));
+        info.append(heading, body);
+        target.classList.add("is-media");
+        target.replaceChildren(image, info);
+      };
+
+      const selectTab = (tab) => {
+        segs.forEach((s) => {
+          const on = s.dataset.tab === tab;
+          s.classList.toggle("is-active", on);
+          s.setAttribute("aria-selected", String(on));
+        });
+        placeThumb();
+        render(aboutText, about[tab]);
+      };
+      segs.forEach((s) => s.addEventListener("click", () => selectTab(s.dataset.tab)));
+      // position without animation on load / font swap / resize, then enable sliding
+      placeThumb();
+      document.fonts?.ready.then(placeThumb);
+      requestAnimationFrame(() => requestAnimationFrame(() => segmented.classList.remove("no-anim")));
+      new ResizeObserver(() => {
+        segmented.classList.add("no-anim");
+        placeThumb();
+        requestAnimationFrame(() => segmented.classList.remove("no-anim"));
+      }).observe(segmented);
+
+      // Contact: document key shows the CV tab (until a CV file is linked)
+      document.querySelector('[data-action="show-cv"]')?.addEventListener("click", (e) => {
+        if (e.currentTarget.getAttribute("href") === "#about") selectTab("cv");
+      });
+
+      // Overview: number keys act as radio buttons
+      const overviewText = document.getElementById("overview-text");
+      const keys = [...document.querySelectorAll("[data-project]")];
+      // Details key opens the selected project's page (inactive until one is selected and has a page)
+      const detailsKey = document.querySelector('[data-action="project-details"]');
+      let selected = null;
+      detailsKey.addEventListener("click", () => {
+        if (selected?.page) location.href = selected.page;
+      });
+      keys.forEach((k) =>
+        k.addEventListener("click", () => {
+          keys.forEach((o) => {
+            const on = o === k;
+            o.classList.toggle("is-pressed", on);
+            o.setAttribute("aria-pressed", String(on));
+          });
+          selected = overview[Number(k.dataset.project)];
+          renderProject(overviewText, selected);
+          detailsKey.setAttribute("aria-disabled", String(!selected.page));
+        })
+      );
+    </script>
+  </body>
+</html>

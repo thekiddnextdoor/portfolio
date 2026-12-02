@@ -1,0 +1,34 @@
+---
+// components/button — Shape (rect | round), Tray, State (pressed), Indicator.
+import { iconSvg } from "../data/icons";
+
+interface Props {
+  icon: string;
+  label: string;
+  href?: string;
+  external?: boolean;
+  shape?: "rect" | "round";
+  pressed?: boolean;
+  indicator?: boolean;
+  tray?: boolean;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { icon, label, href, external, shape = "rect", pressed = false, indicator = false, tray = false, ...rest } = Astro.props;
+const cls = ["key", `key--${shape}`, pressed && "is-pressed"].filter(Boolean).join(" ");
+const inner = `<span class="key__well">${iconSvg(icon)}${indicator ? '<span class="led" aria-hidden="true"></span>' : ""}</span>`;
+---
+
+{tray ? (
+  <span class={`tray tray--single tray--${shape}`}>
+    {href ? (
+      <a class={cls} href={href} aria-label={label} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest} set:html={inner} />
+    ) : (
+      <button class={cls} type="button" aria-label={label} aria-pressed={indicator ? String(pressed) : undefined} {...rest} set:html={inner} />
+    )}
+  </span>
+) : href ? (
+  <a class={cls} href={href} aria-label={label} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest} set:html={inner} />
+) : (
+  <button class={cls} type="button" aria-label={label} aria-pressed={indicator ? String(pressed) : undefined} {...rest} set:html={inner} />
+)}

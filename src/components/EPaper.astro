@@ -1,0 +1,29 @@
+---
+// components/e-paper — graphite bezel, matte paper panel, body text.
+interface Props {
+  paragraphs: string[];
+  id?: string;
+  label?: string;
+  textStyle?: string; // text style class, default body/base-regular
+  secondary?: boolean; // typography/secondary-paper colour
+  loadingDots?: boolean; // trailing "..." of the last paragraph appear one after another
+}
+const { paragraphs, id, label, textStyle = "t-body-base-regular", secondary = false, loadingDots = false } = Astro.props;
+const last = paragraphs.length - 1;
+const cls = [textStyle, secondary && "is-secondary"].filter(Boolean).join(" ");
+---
+
+<div class="epaper">
+  <div class="epaper__paper" id={id} aria-live="polite" aria-label={label}>
+    {paragraphs.map((p, i) =>
+      loadingDots && i === last ? (
+        <p class={cls}>
+          {p.replace(/\.{3}$|…$/, "")}<span class="loading-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+          <span class="visually-hidden">...</span>
+        </p>
+      ) : (
+        <p class={cls}>{p}</p>
+      )
+    )}
+  </div>
+</div>
