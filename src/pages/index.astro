@@ -223,8 +223,8 @@ const cvHref = person.cv || "#about";
     </script>
     <script>
       // Key travel (drams Triple Push Buttons): a press pushes the key in, and it stays in for at
-      // least 300ms (longer while held), then springs back. Latched keys keep is-pressed.
-      const HOLD = 300;
+      // least 255ms (longer while held), then springs back. Latched keys keep is-pressed.
+      const HOLD = 255; // reference 300ms, sped up 15%
       const press = (key) => {
         if (key.getAttribute("aria-disabled") === "true") return null;
         clearTimeout(key._release);
