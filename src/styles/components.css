@@ -561,24 +561,24 @@
 }
 .snake__hud {
   flex: none;
-  width: 96px;
+  width: 84px; /* = arrow pad */
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center; /* score sits on the up/down arrows' axis */
 }
-.snake__scorebox { text-align: right; padding-top: 2px; }
-.snake__score { font-size: 16px; line-height: 1; margin-top: 6px !important; white-space: nowrap; }
+.snake__scorebox { padding-top: 4px; }
+.snake__score { font-size: 16px; line-height: 1; white-space: nowrap; }
 .snake__arrows {
   display: grid;
-  grid-template-columns: repeat(3, 32px);
-  grid-template-rows: repeat(3, 32px);
+  grid-template-columns: repeat(3, 28px);
+  grid-template-rows: repeat(3, 28px);
 }
 .snake__arrow {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -636,7 +636,7 @@
   .tile--overview .epaper__paper.is-game { min-height: 340px; }
   .snake { flex-direction: column; gap: 12px; }
   .snake__hud { width: auto; flex-direction: row; align-items: flex-end; }
-  .snake__scorebox { text-align: left; }
+  .snake__hud { align-items: center; }
   .snake__msg { font-size: 10px; }
   .snake__over-title { font-size: 16px; }
   .snake__final { font-size: 32px; }

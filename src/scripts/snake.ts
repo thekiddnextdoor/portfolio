@@ -48,7 +48,8 @@ export function mountSnake(paper: HTMLElement) {
     const hud = h("div", "snake__hud");
     const scoreBox = h("div", "snake__scorebox");
     scoreEl = h("p", "snake__score");
-    scoreBox.append(h("p", "snake__score-label", "Score"), scoreEl);
+    scoreEl.setAttribute("aria-label", "Score");
+    scoreBox.append(scoreEl);
     // direction pad: four on-screen arrow buttons
     const arrows = h("div", "snake__arrows");
     arrows.setAttribute("role", "group");
