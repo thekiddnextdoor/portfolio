@@ -15,6 +15,13 @@ const cvHref = person.cv || "#about";
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- keeps the e-paper content hidden until its first redraw; the timeout is a fallback -->
+    <script is:inline>
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("eink-pending");
+        setTimeout(() => document.documentElement.classList.remove("eink-pending"), 3000);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Alexander Ni — Design Portfolio</title>
     <meta name="author" content="Alexander Ni" />
@@ -143,6 +150,8 @@ const cvHref = person.cv || "#about";
         typeOut(greetings[g]);
       });
 
+      const swap = (el, fn) => (window.eink ? window.eink(el, fn) : fn());
+
       // About: segmented control switches the e-paper text
       const aboutText = document.getElementById("about-text");
       const segs = [...document.querySelectorAll(".segment")];
@@ -180,13 +189,14 @@ const cvHref = person.cv || "#about";
       };
 
       const selectTab = (tab) => {
+        if (segmented.querySelector(".segment.is-active").dataset.tab === tab) return;
         segs.forEach((s) => {
           const on = s.dataset.tab === tab;
           s.classList.toggle("is-active", on);
           s.setAttribute("aria-selected", String(on));
         });
         placeThumb({ animate: true });
-        render(aboutText, about[tab]);
+        swap(aboutText, () => render(aboutText, about[tab]));
       };
       segs.forEach((s) => s.addEventListener("click", () => selectTab(s.dataset.tab)));
       // position without animation on load / font swap / resize
@@ -220,7 +230,7 @@ const cvHref = person.cv || "#about";
         else if (!selected) overviewText.dispatchEvent(new CustomEvent("snake:start"));
       });
       // Escape leaves the game and shows the loading screen again
-      overviewText.addEventListener("snake:exit", () => overviewText.replaceChildren(...loadingScreen));
+      overviewText.addEventListener("snake:exit", () => swap(overviewText, () => overviewText.replaceChildren(...loadingScreen)));
       keys.forEach((k) =>
         k.addEventListener("click", () => {
           keys.forEach((o) => {
@@ -229,8 +239,9 @@ const cvHref = person.cv || "#about";
             o.setAttribute("aria-pressed", String(on));
           });
           overviewText.dispatchEvent(new CustomEvent("snake:stop"));
-          selected = overview[Number(k.dataset.project)];
-          renderProject(overviewText, selected);
+          const next = overview[Number(k.dataset.project)];
+          if (next !== selected) swap(overviewText, () => renderProject(overviewText, next));
+          selected = next;
           detailsKey.setAttribute("aria-disabled", String(!selected.page));
           detailsKey.setAttribute("aria-label", "Open project details");
         })
@@ -273,6 +284,7 @@ const cvHref = person.cv || "#about";
     </script>
     <script>
       import "../scripts/snake";
+      import "../scripts/eink";
     </script>
   </body>
 </html>
