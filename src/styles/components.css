@@ -406,14 +406,35 @@
 .epaper__image {
   flex: none;
   align-self: stretch;
-  aspect-ratio: 1;
+  width: 360px; /* Figma: 360 × 296 */
   border-radius: 8px;
   overflow: hidden;
   background: rgb(30 30 28 / 0.06);
 }
-.epaper__image img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.05); }
+.epaper__image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Figma eink-effect: paper-wash (paper tone 10%) */
+.epaper__image { position: relative; z-index: 0; }
+.epaper__image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: rgb(230 229 223 / 0.1);
+}
+/* Figma "glass": matte gloss over the top half of every e-ink screen,
+   above the picture but behind the text */
+.epaper__paper { position: relative; isolation: isolate; }
+.epaper__paper::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 50% 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0));
+}
+.epaper__paper > :not(.epaper__image) { position: relative; z-index: 2; }
 .epaper__image.is-placeholder {
-  box-shadow: inset 0 0 0 1px rgb(98 96 91 / 0.35);
   background:
     linear-gradient(to top right, transparent calc(50% - 0.5px), rgb(98 96 91 / 0.35) 50%, transparent calc(50% + 0.5px)),
     linear-gradient(to bottom right, transparent calc(50% - 0.5px), rgb(98 96 91 / 0.35) 50%, transparent calc(50% + 0.5px)),
@@ -470,7 +491,7 @@
   .tile--overview .tray--vertical { flex-direction: row; }
   .tile--overview .epaper { min-height: 200px; }
   .epaper__paper.is-media { flex-direction: column; gap: 16px; }
-  .epaper__image { align-self: stretch; width: 100%; aspect-ratio: 4 / 3; }
+  .epaper__image { align-self: stretch; width: 100%; aspect-ratio: 360 / 296; }
   /* horizontal radii for the overview group on phones */
   .tray--vertical .key { border-radius: var(--join-radius) !important; }
   .tray--vertical .key .key__well { border-radius: var(--join-radius) !important; }
