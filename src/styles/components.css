@@ -393,7 +393,7 @@
 ================================================================ */
 .tile--overview {
   width: 1024px;
-  height: 400px;
+  height: 440px;
   display: flex;
   gap: 24px;
 }
