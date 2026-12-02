@@ -34,7 +34,7 @@ const lorem =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
 
 export const overview = [
-  { key: "number-1", title: "Finnova Digital Banking", subtitle: "Type · Year", image: "/projects/finnova-digital-banking.jpg", page: "", text: [finnovaText] },
+  { key: "number-1", title: "Finnova Digital Banking", subtitle: "Type · Year", image: "/projects/finnova-digital-banking.png", page: "", text: [finnovaText] },
   { key: "number-2", title: "Finnova Digital Banking", subtitle: "Type · Year", image: "", page: "", text: [finnovaText] },
   { key: "number-3", title: "Project title", subtitle: "Type · Year", image: "", page: "", text: [lorem] },
 ];
