@@ -101,16 +101,32 @@ export function mountSnake(paper: HTMLElement) {
     if (nc !== cols || nr !== rows) {
       cols = nc; rows = nr;
       if (state !== "off") reset(false);
-    }
+    } else if (state === "ready" && food && msgCells().has(key(food))) placeFood();
     draw();
+  };
+
+  // cells covered by the start message's text (plus a cell of margin), so the first food is never hidden
+  const msgCells = () => {
+    const out = new Set<string>();
+    if (msg.hidden || !msg.textContent) return out;
+    const range = document.createRange();
+    range.selectNodeContents(msg);
+    const b = board.getBoundingClientRect();
+    for (const t of range.getClientRects()) {
+      const x0 = Math.floor((t.left - b.left - ox) / CELL) - 1, x1 = Math.floor((t.right - b.left - ox) / CELL) + 1;
+      const y0 = Math.floor((t.top - b.top - oy) / CELL) - 1, y1 = Math.floor((t.bottom - b.top - oy) / CELL) + 1;
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) out.add(x + "," + y);
+    }
+    return out;
   };
 
   const placeFood = () => {
     const taken = new Set(snake.map(key));
+    const hidden = state === "ready" ? msgCells() : new Set<string>();
     const free: Cell[] = [];
     for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) {
       const k = x + "," + y;
-      if (!taken.has(k)) free.push({ x, y });
+      if (!taken.has(k) && !hidden.has(k)) free.push({ x, y });
     }
     food = free.length ? free[Math.floor(Math.random() * free.length)] : null;
   };
@@ -133,12 +149,12 @@ export function mountSnake(paper: HTMLElement) {
     ghost = null;
     score = 0;
     setScore();
-    placeFood();
     state = "ready";
     root!.classList.remove("is-over");
     over.hidden = true;
     msg.textContent = matchMedia("(pointer: coarse)").matches ? "Swipe or tap an arrow" : "Press an arrow key or WASD";
     msg.hidden = false;
+    placeFood(); // after the message is shown, so it can steer clear of it
     if (withFlash) refresh();
     draw();
   };
