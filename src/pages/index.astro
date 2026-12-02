@@ -89,7 +89,7 @@ const cvHref = person.cv || "#about";
               <Key icon={item.key} label={item.title} indicator data-project={String(i)} />
             ))}
           </div>
-          <Key icon="details" label="Open project details" shape="round" tray data-action="project-details" aria-disabled="true" />
+          <Key icon="details" label="Play Snake" shape="round" tray data-action="project-details" />
         </div>
         <EPaper id="overview-text" paragraphs={[overviewLoading]} textStyle="t-body-lg-medium" secondary loadingDots label="Project description" />
       </section>
@@ -198,9 +198,14 @@ const cvHref = person.cv || "#about";
       // Details key opens the selected project's page (inactive until one is selected and has a page)
       const detailsKey = document.querySelector('[data-action="project-details"]');
       let selected = null;
+      // Default state (no project selected): the details key starts a game of Snake on the screen
+      const loadingScreen = [...overviewText.childNodes];
       detailsKey.addEventListener("click", () => {
         if (selected?.page) location.href = selected.page;
+        else if (!selected) overviewText.dispatchEvent(new CustomEvent("snake:start"));
       });
+      // Escape leaves the game and shows the loading screen again
+      overviewText.addEventListener("snake:exit", () => overviewText.replaceChildren(...loadingScreen));
       keys.forEach((k) =>
         k.addEventListener("click", () => {
           keys.forEach((o) => {
@@ -208,11 +213,16 @@ const cvHref = person.cv || "#about";
             o.classList.toggle("is-pressed", on);
             o.setAttribute("aria-pressed", String(on));
           });
+          overviewText.dispatchEvent(new CustomEvent("snake:stop"));
           selected = overview[Number(k.dataset.project)];
           renderProject(overviewText, selected);
           detailsKey.setAttribute("aria-disabled", String(!selected.page));
+          detailsKey.setAttribute("aria-label", "Open project details");
         })
       );
+    </script>
+    <script>
+      import "../scripts/snake";
     </script>
   </body>
 </html>

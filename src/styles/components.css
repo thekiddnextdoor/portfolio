@@ -520,3 +520,64 @@
   .tray--vertical .key:last-child .key__well { border-top-right-radius: var(--well-radius) !important; border-bottom-right-radius: var(--well-radius) !important; }
   .lcd__screen { font-size: 38px; line-height: 40px; }
 }
+
+/* ================================================================
+   Snake (overview e-paper, default state + details key)
+   Layout from Figma frame 196:14192: field fills the screen,
+   score and direction legend bottom right.
+================================================================ */
+.epaper__paper.is-game { display: flex; overflow: hidden; padding: 12px; }
+.snake { position: relative; flex: 1; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.snake__field { position: absolute; inset: 0; display: block; }
+.snake__msg {
+  position: absolute;
+  inset: 0 0 auto 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  text-align: center;
+  color: var(--text-secondary-paper);
+  pointer-events: none;
+}
+.snake__hud {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  color: var(--text-secondary-paper);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.snake__score { margin: 0; color: var(--text-primary-paper); font-variant-numeric: tabular-nums; }
+.snake__pad {
+  display: grid;
+  grid-template-columns: auto 22px auto;
+  grid-template-rows: auto 22px auto;
+  align-items: center;
+  justify-items: center;
+  column-gap: 6px;
+  row-gap: 2px;
+}
+.snake__up { grid-area: 1 / 2; }
+.snake__left { grid-area: 2 / 1; justify-self: end; }
+.snake__cross { grid-area: 2 / 2; position: relative; width: 22px; height: 22px; }
+.snake__cross::before,
+.snake__cross::after { content: ""; position: absolute; background: currentColor; }
+.snake__cross::before { left: 10px; top: 0; width: 2px; height: 22px; }
+.snake__cross::after { top: 10px; left: 0; height: 2px; width: 22px; }
+.snake__right { grid-area: 2 / 3; justify-self: start; }
+.snake__down { grid-area: 3 / 2; }
+/* e-ink full refresh: black, then white, then the new image */
+.snake__flash { position: absolute; inset: -12px; border-radius: 12px; pointer-events: none; opacity: 0; z-index: 3; }
+.snake__flash.is-on { animation: eink-refresh 0.26s steps(1) 1; }
+@keyframes eink-refresh {
+  0% { opacity: 1; background: var(--text-primary-paper); }
+  40% { opacity: 1; background: var(--paper-screen-top); }
+  100% { opacity: 0; }
+}
+@media (max-width: 560px) {
+  .tile--overview .epaper__paper.is-game { min-height: 280px; }
+  .snake__hud { gap: 24px; }
+}
