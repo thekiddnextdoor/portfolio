@@ -526,7 +526,14 @@
    Layout from Figma frame 196:14192: field fills the screen,
    score and direction legend bottom right.
 ================================================================ */
-.epaper__paper.is-game { display: flex; overflow: hidden; padding: 12px; }
+.epaper__paper.is-game {
+  --game-ink: #55534f;      /* snake: a step lighter than primary-paper #1e1e1c */
+  --game-ink-food: #7d7b75; /* food outline */
+  --game-ink-ui: #62605b;   /* arrows: secondary-paper */
+  display: flex;
+  overflow: hidden;
+  padding: 12px;
+}
 .snake { position: relative; flex: 1; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
 .snake__field { position: absolute; inset: 0; display: block; }
 .snake__msg {
@@ -553,8 +560,8 @@
 .snake__score { margin: 0; color: var(--text-primary-paper); font-variant-numeric: tabular-nums; }
 .snake__pad {
   display: grid;
-  grid-template-columns: auto 22px auto;
-  grid-template-rows: auto 22px auto;
+  grid-template-columns: auto auto auto;
+  grid-template-rows: auto auto auto;
   align-items: center;
   justify-items: center;
   column-gap: 6px;
@@ -562,13 +569,74 @@
 }
 .snake__up { grid-area: 1 / 2; }
 .snake__left { grid-area: 2 / 1; justify-self: end; }
-.snake__cross { grid-area: 2 / 2; position: relative; width: 22px; height: 22px; }
-.snake__cross::before,
-.snake__cross::after { content: ""; position: absolute; background: currentColor; }
-.snake__cross::before { left: 10px; top: 0; width: 2px; height: 22px; }
-.snake__cross::after { top: 10px; left: 0; height: 2px; width: 22px; }
 .snake__right { grid-area: 2 / 3; justify-self: start; }
 .snake__down { grid-area: 3 / 2; }
+/* four arrow buttons in a plus shape, in place of the legend's cross */
+.snake__arrows {
+  grid-area: 2 / 2;
+  display: grid;
+  grid-template-columns: repeat(3, 20px);
+  grid-template-rows: repeat(3, 20px);
+  pointer-events: auto;
+}
+.snake__arrow {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--game-ink-ui);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.snake__arrow svg { width: 12px; height: 12px; fill: currentColor; }
+.snake__arrow:hover { color: var(--text-primary-paper); }
+.snake__arrow:active { background: var(--game-ink-ui); color: var(--paper-screen-top); } /* e-ink invert on press */
+.snake__arrow--up { grid-area: 1 / 2; }
+.snake__arrow--left { grid-area: 2 / 1; }
+.snake__arrow--left svg { transform: rotate(-90deg); }
+.snake__arrow--right { grid-area: 2 / 3; }
+.snake__arrow--right svg { transform: rotate(90deg); }
+.snake__arrow--down { grid-area: 3 / 2; }
+.snake__arrow--down svg { transform: rotate(180deg); }
+/* game over screen: replaces the field after a refresh */
+.snake.is-over .snake__field,
+.snake.is-over .snake__hud { visibility: hidden; }
+.snake__over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-secondary-paper);
+}
+.snake__over[hidden] { display: none; }
+.snake__over p { margin: 0; }
+.snake__over-title { text-transform: uppercase; color: var(--text-primary-paper); }
+.snake__final-label { margin-top: 16px !important; }
+.snake__final {
+  font: 700 64px/1 var(--font-dot);
+  color: var(--game-ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.snake__new {
+  margin-top: 20px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--game-ink);
+  border-radius: 8px;
+  background: none;
+  color: var(--text-primary-paper);
+  cursor: pointer;
+}
+.snake__new:hover { background: rgb(30 30 28 / 0.06); }
+.snake__new:active { background: var(--game-ink); color: var(--paper-screen-top); }
 /* e-ink full refresh: black, then white, then the new image */
 .snake__flash { position: absolute; inset: -12px; border-radius: 12px; pointer-events: none; opacity: 0; z-index: 3; }
 .snake__flash.is-on { animation: eink-refresh 0.26s steps(1) 1; }
