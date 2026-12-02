@@ -563,6 +563,7 @@
 .snake__hud {
   flex: none;
   width: 84px; /* = arrow pad */
+  padding-block: 8px; /* keeps score and arrows off the bezel */
   display: flex;
   flex-direction: column;
   justify-content: space-between;
