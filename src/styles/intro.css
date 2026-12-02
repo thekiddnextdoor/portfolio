@@ -1,0 +1,67 @@
+/* Figma "Hero page/start" (241:14531) and the slide to "Hero page/dashboard" */
+.stage { display: grid; overflow: hidden; }
+.stage > * { grid-area: 1 / 1; min-width: 0; transition: transform 1.2s cubic-bezier(0.5, 0, 0.08, 1); } /* .segmented__thumb curve, longer for the full-screen distance */
+.stage > .start { align-self: start; height: 100svh; }
+.stage > .hero { transform: translateX(100%); visibility: hidden; } /* hidden so its tile shadows don't bleed in */
+.stage.is-on > .start { transform: translateX(-100%); }
+.stage.is-on > .hero { transform: none; visibility: visible; }
+html.at-start { overflow: hidden; }
+
+.start { display: flex; align-items: center; justify-content: center; }
+/* Hero frame: 1078 x 240 at 174, 398 on 1472 x 1024, i.e. 23px left of and 6px below centre */
+.start__hero { display: flex; align-items: center; gap: 98px; transform: translate(-23px, 6px); }
+.start__text { margin: 0; width: 800px; font: 500 64px/76px var(--font-sans); color: var(--text-primary); }
+
+.power-block { position: relative; flex: none; width: 180px; height: 240px; padding: 0; border-radius: 40px; }
+.power-block .tray { position: absolute; left: 44px; top: 74px; }
+.power-block .key { --key: 88px; }
+.power-block .power { position: absolute; right: 24px; bottom: 23px; }
+.power-block .power__label { font: 500 10px/13px var(--font-sans); margin-right: -0.12em; } /* Figma: Medium 10, 12% tracking; trim trailing tracking */
+
+/* indicator: off, then flickers, then glows (orange layer over the grey lens) */
+.boot-led {
+  /* the 6px LED shading scaled to 8px, as in Figma */
+  --led-off-shading: 0 0.67px 0.67px rgb(28 27 25 / 0.18), inset 0 1.33px 1px rgb(255 255 255 / 0.7), inset 0 -0.67px 0.67px rgb(0 0 0 / 0.12);
+  --led-on-shading: 0 0 8px rgb(224 89 42 / 0.6), inset 0 1.33px 1.33px rgb(255 255 255 / 0.5);
+}
+.boot-led { position: relative; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--led-off); box-shadow: var(--led-off-shading); }
+.boot-led::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--icon-accent); box-shadow: var(--led-on-shading); opacity: 0; }
+.boot-led.is-booting::after {
+  animation-name: boot-flicker;
+  animation-duration: 3.13s;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.boot-led.is-on::after { opacity: 1; }
+@keyframes boot-flicker {
+  /* irregular flicker (0 - 1.61s) */
+  0% { opacity: 0; }
+  1.02% { opacity: 0; }
+  1.73%, 3.13% { opacity: 0.9; }
+  3.83% { opacity: 0; }
+  4.44% { opacity: 0; }
+  5.14%, 5.82% { opacity: 0.45; }
+  6.53% { opacity: 0; }
+  15.04% { opacity: 0; }
+  15.74%, 23.25% { opacity: 1.0; }
+  23.96% { opacity: 0; }
+  24.38% { opacity: 0; }
+  25.09%, 26.13% { opacity: 0.75; }
+  26.83% { opacity: 0; }
+  35.89% { opacity: 0; }
+  36.59%, 37.81% { opacity: 0.3; }
+  38.51% { opacity: 0; }
+  40.02% { opacity: 0; }
+  40.72%, 50.75% { opacity: 0.9; }
+  /* dark pause (0.4s), then the warm-up (1.12s) */
+  51.45% { opacity: 0; box-shadow: 0 0 0 rgb(224 89 42 / 0), inset 0 1px 1px rgb(255 255 255 / 0.5); }
+  64.23% { opacity: 0; box-shadow: 0 0 0 rgb(224 89 42 / 0), inset 0 1px 1px rgb(255 255 255 / 0.5); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; box-shadow: var(--led-on-shading); }
+}
+
+@media (max-width: 1160px) {
+  .start__hero { flex-direction: column; gap: 56px; transform: none; padding: 0 24px; }
+  .start__text { width: auto; max-width: 800px; text-align: center; }
+}
+@media (max-width: 560px) { .start__text { font-size: 36px; line-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .stage > * { transition: none; } }

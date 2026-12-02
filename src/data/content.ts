@@ -35,6 +35,6 @@ const lorem =
 
 export const overview = [
   { key: "number-1", title: "Finnova Digital Banking", subtitle: "Type · Year", image: "/projects/finnova-digital-banking.png", page: "", text: [finnovaText] },
-  { key: "number-2", title: "Finnova Digital Banking", subtitle: "Type · Year", image: "", page: "", text: [finnovaText] },
+  { key: "number-2", title: "Project title", subtitle: "Type · Year", image: "", page: "", text: [lorem] },
   { key: "number-3", title: "Project title", subtitle: "Type · Year", image: "", page: "", text: [lorem] },
 ];

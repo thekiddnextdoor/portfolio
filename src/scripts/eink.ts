@@ -87,5 +87,5 @@ overview.addEventListener("snake:start", () => {
   r?.layers.forEach((l) => l.remove());
   runs.delete(overview);
 });
-document.fonts.ready.then(intro);
+window.addEventListener("dashboard:show", intro, { once: true });
 

@@ -12,6 +12,9 @@
   --element-raised-top: #fdfcfa;
   --element-raised-bottom: #eceae5;
   --element-inset-top: #e9e7e2;
+  --element-inset-top-shallow: #edebe7; /* top of the key and slider wells */
+  --element-inset-pressed-top: #ebe9e5;
+  --element-inset-pressed-bottom: #f3f1ee;
   --element-inset-bottom: #f8f7f4;
   --element-tray-top: #e2dfd9;
   --element-tray-bottom: #eceae5;
@@ -53,8 +56,8 @@
     0 4px 8px rgb(28 27 25 / 0.06),
     0 10px 20px -2px rgb(28 27 25 / 0.08);
   --well-shading:
-    inset 0 2px 6px rgb(28 27 25 / 0.07),
-    inset 0 -1px 1px rgb(255 255 255 / 0.8);
+    inset 0 1.5px 4.5px rgb(28 27 25 / 0.07),
+    inset 0 -0.75px 0.75px rgb(255 255 255 / 0.8);
   --tray-shading:
     inset 0 2px 4px rgb(28 27 25 / 0.14),
     0 1px 0 #fff;
