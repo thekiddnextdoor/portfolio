@@ -568,7 +568,7 @@
   align-items: center; /* score sits on the up/down arrows' axis */
 }
 .snake__scorebox { padding-top: 4px; }
-.snake__score { font-size: 16px; line-height: 1; white-space: nowrap; }
+.snake__score { font-size: 20px; line-height: 1; white-space: nowrap; }
 .snake__arrows {
   display: grid;
   grid-template-columns: repeat(3, 28px);
