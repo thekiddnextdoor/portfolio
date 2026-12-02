@@ -340,6 +340,9 @@
   touch-action: manipulation;
 }
 .segment:focus-visible { outline: 2px solid var(--icon-accent); outline-offset: 2px; border-radius: 12px; }
+/* browsers measure the label ~0.5px wider than Figma (trailing letter-spacing); trim it so the
+   control is 172px wide like the design */
+.segment .t-button { margin-right: -0.5px; }
 /* the new LED lights as the thumb is about to land; the old one drops straight away */
 .segment .led { transition: background 0.12s ease, box-shadow 0.12s ease; }
 .segment.is-active .led { transition-delay: 0.18s; }
