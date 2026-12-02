@@ -425,7 +425,7 @@
 .epaper__image {
   flex: none;
   align-self: stretch;
-  width: 360px; /* Figma: 360 × 296 */
+  width: 380px; /* Figma: 380 × 296 */
   border-radius: 8px;
   overflow: hidden;
   background: rgb(30 30 28 / 0.06);
