@@ -104,7 +104,7 @@
 }
 
 /* Down: latched (is-pressed) or being pushed (is-down: set by the page script on press and held
-   for at least 255ms, so a quick tap still travels all the way in before springing back) */
+   for at least 231ms, so a quick tap still travels all the way in before springing back) */
 .key.is-pressed,
 .key.is-down {
   transform: translateY(1px);
@@ -153,7 +153,7 @@
   box-shadow: var(--led-on-shading);
 }
 
-/* Key LED: like the reference, it changes when the 255ms hold ends (orange layer over the grey
+/* Key LED: like the reference, it changes when the 231ms hold ends (orange layer over the grey
    one, since a gradient can't cross-fade into a flat colour) */
 .key__well .led { transition: none; }
 .key__well .led::after {
@@ -166,7 +166,7 @@
   opacity: 0;
   transition: opacity 0.132s ease;
 }
-.key.is-pressed .led::after { opacity: 1; transition-delay: 0.255s; }
+.key.is-pressed .led::after { opacity: 1; transition-delay: 0.231s; }
 
 /* ================================================================
    Contact tile
