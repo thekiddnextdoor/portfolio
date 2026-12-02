@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/doto/700.css";
 import "../styles/global.css";
 import "../styles/components.css";
+import "../styles/intro.css";
 import Key from "../components/Key.astro";
 import EPaper from "../components/EPaper.astro";
 import { person, greetings, about, overview, overviewLoading } from "../data/content";
@@ -19,9 +20,10 @@ const cvHref = person.cv || "#about";
     <script is:inline>
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("eink-pending");
-        setTimeout(() => document.documentElement.classList.remove("eink-pending"), 3000);
       }
     </script>
+    <!-- without JavaScript there is no power button: show the tiles straight away -->
+    <noscript><style>.stage > .start { display: none !important; } .stage > .hero { transform: none !important; visibility: visible !important; }</style></noscript>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Alexander Ni — Design Portfolio</title>
     <meta name="author" content="Alexander Ni" />
@@ -55,6 +57,16 @@ const cvHref = person.cv || "#about";
       </filter>
     </svg>
 
+    <div class="stage">
+    <section class="start" aria-label="Start">
+      <div class="start__hero">
+        <p class="start__text">Lorem ipsum dolor sit amet consectetur. Commodo et turpis tellus lectus.</p>
+        <div class="tile power-block">
+          <Key icon="power" label="Power on" shape="round" tray data-action="power" />
+          <div class="power"><span class="power__label">Power</span><span class="boot-led" aria-hidden="true"></span></div>
+        </div>
+      </div>
+    </section>
     <main class="hero">
       <h1 class="visually-hidden">{person.name} — Design Portfolio</h1>
       <div class="tiles">
@@ -64,7 +76,7 @@ const cvHref = person.cv || "#about";
         <div class="contact__top">
           <div class="lcd">
             <p class="lcd__screen">
-              <span class="lcd__line" aria-hidden="true"><span class="lcd__text" id="lcd">{greetings[0]}</span><span class="lcd__cursor"></span></span>
+              <span class="lcd__line" aria-hidden="true"><span class="lcd__text" id="lcd"></span><noscript><span class="lcd__text">{greetings[0]}</span></noscript><span class="lcd__cursor"></span></span>
               <span class="visually-hidden" id="lcd-sr" aria-live="polite">{greetings[0]}</span>
             </p>
           </div>
@@ -117,6 +129,7 @@ const cvHref = person.cv || "#about";
       </section>
       </div>
     </main>
+    </div>
 
     <script define:vars={{ greetings, about, overview }}>
       // Contact: LCD greeting is typed out; round key cycles to the next one
@@ -144,7 +157,7 @@ const cvHref = person.cv || "#about";
         setTimeout(step, 250);
       };
       let g = 0;
-      typeOut(greetings[0]);
+      window.addEventListener("dashboard:show", () => typeOut(greetings[0]), { once: true });
       document.querySelector('[data-action="next-greeting"]')?.addEventListener("click", () => {
         g = (g + 1) % greetings.length;
         typeOut(greetings[g]);
@@ -285,6 +298,7 @@ const cvHref = person.cv || "#about";
     <script>
       import "../scripts/snake";
       import "../scripts/eink";
+      import "../scripts/intro";
     </script>
   </body>
 </html>

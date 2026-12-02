@@ -91,10 +91,26 @@
   width: 100%;
   height: 100%;
   border-radius: var(--well-radius);
-  background: linear-gradient(var(--element-inset-top), var(--element-inset-bottom));
+  background: linear-gradient(var(--element-inset-top-shallow), var(--element-inset-bottom));
   box-shadow: var(--well-shading);
 }
 .key--round .key__well { border-radius: 50%; }
+/* pressed well: darkens with the key, cross-fading on the same spring (gradients can't transition);
+   the overlay repeats the well shading so it isn't covered */
+.key__well { isolation: isolate; }
+.key__well::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(var(--element-inset-pressed-top), var(--element-inset-pressed-bottom));
+  box-shadow: var(--well-shading);
+  opacity: 0;
+  transition: opacity var(--dur-press) var(--ease-press);
+}
+.key.is-pressed .key__well::before,
+.key.is-down .key__well::before { opacity: 1; }
 
 .icon {
   display: block;
@@ -244,7 +260,7 @@
 
 .power { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 .power__label {
-  font: 500 8px/1 var(--font-sans);
+  font: 500 8px/10px var(--font-sans);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -323,7 +339,7 @@
   position: absolute;
   inset: 6px;
   border-radius: 8.67px;
-  background: linear-gradient(var(--element-inset-top), var(--element-inset-bottom));
+  background: linear-gradient(var(--element-inset-top-shallow), var(--element-inset-bottom));
   box-shadow: var(--well-shading);
 }
 
@@ -477,10 +493,11 @@
     linear-gradient(to bottom right, transparent calc(50% - 0.5px), rgb(98 96 91 / 0.35) 50%, transparent calc(50% + 0.5px)),
     rgb(30 30 28 / 0.06);
 }
-.epaper__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.epaper__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
 .epaper__heading { display: flex; flex-direction: column; gap: 6px; }
 .epaper__heading h3,
 .epaper__heading p { margin: 0; }
+.epaper__heading p { line-height: 16px; }
 .epaper__paper.is-media h3 { color: var(--text-primary-paper); }
 
 /* e-ink refresh (src/scripts/eink.ts): the previous screen lies over the paper and dithers away */
@@ -536,6 +553,7 @@
   .tile--overview .tray--vertical { flex-direction: row; }
   .tile--overview .epaper { min-height: 200px; }
   .epaper__paper.is-media { flex-direction: column; gap: 16px; }
+  .epaper__info { padding-top: 0; }
   .epaper__image { align-self: stretch; width: 100%; aspect-ratio: 360 / 296; }
   /* horizontal radii for the overview group on phones */
   .tray--vertical .key { border-radius: var(--join-radius) !important; }
