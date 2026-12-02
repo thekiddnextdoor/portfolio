@@ -276,32 +276,38 @@
 .about__title p { margin: 0; }
 .about__subtitle { margin-top: 4px !important; color: var(--text-secondary); }
 
-/* components/segmented-control */
+/* components/segmented-slider: tray (28) + raised thumb (24) with the LED / label of each
+   segment underneath. Segments share one width (min 80). */
 .segmented {
   position: relative;
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(80px, 1fr);
+  padding: 0 2px;
+  flex: none;
+}
+.segmented::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 28px;
   border-radius: 16.67px;
   background: linear-gradient(var(--element-tray-top), var(--element-tray-bottom));
   box-shadow: var(--tray-shading);
-  flex: none;
 }
-/* the raised key that slides between positions */
+/* the raised key that travels between segments (motion is driven from index.astro) */
 .segmented__thumb {
   position: absolute;
   top: 2px;
   left: 0;
-  height: 44px;
-  width: 104px;
+  height: 24px;
+  width: 80px;
   border-radius: 14.67px;
   background: linear-gradient(var(--element-raised-top), var(--element-raised-bottom));
   box-shadow: var(--key-shadow-up);
-  transform: translateX(var(--thumb-x, 2px));
-  transition:
-    transform 0.36s var(--ease-slide),
-    width 0.36s var(--ease-slide),
-    box-shadow 0.32s var(--ease-spring);
+  transform-origin: 50% 60%;
+  will-change: transform;
+  transition: box-shadow 0.28s var(--ease-spring);
   pointer-events: none;
 }
 .segmented__thumb::after {
@@ -312,7 +318,6 @@
   background: linear-gradient(var(--element-inset-top), var(--element-inset-bottom));
   box-shadow: var(--well-shading);
 }
-.segmented.no-anim .segmented__thumb { transition: none; }
 /* pressing anywhere on the control nudges the key down */
 .segmented:active .segmented__thumb { box-shadow: var(--key-shadow-down); }
 
@@ -321,26 +326,21 @@
   box-sizing: border-box;
   position: relative;
   z-index: 1;
-  min-width: 104px;
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 12px;
-  cursor: pointer;
-  display: flex;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-.segment__well {
-  flex: 1;
+  height: 48px;
+  padding: 30px 8px 0; /* 2 + 24 thumb + 4 gap, then the 18 px label row */
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--text-secondary);
-  transition: color 0.25s ease;
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-.segment.is-active .segment__well { color: var(--text-primary); }
-.segment:focus-visible { outline: 2px solid var(--icon-accent); outline-offset: 2px; }
+.segment:focus-visible { outline: 2px solid var(--icon-accent); outline-offset: 2px; border-radius: 12px; }
+/* the new LED lights a beat after the thumb arrives; the old one drops straight away */
+.segment .led { transition: background 0.12s ease, box-shadow 0.12s ease; }
+.segment.is-active .led { transition-delay: 0.09s; }
 
 /* ================================================================
    E-paper (components/e-paper)

@@ -68,13 +68,13 @@ const cvHref = person.cv || "#about";
             <h2 class="t-title-base-strong">{person.name}</h2>
             <p class="t-title-sm-medium about__subtitle">{person.subtitle.toUpperCase()}</p>
           </div>
-          <div class="segmented no-anim" role="tablist" aria-label="About sections">
+          <div class="segmented" role="tablist" aria-label="About sections">
             <span class="segmented__thumb" aria-hidden="true"></span>
             <button class="segment is-active" role="tab" aria-selected="true" data-tab="about" type="button">
-              <span class="segment__well"><span class="led" aria-hidden="true"></span><span class="t-button">About</span></span>
+              <span class="led" aria-hidden="true"></span><span class="t-button">About</span>
             </button>
             <button class="segment" role="tab" aria-selected="false" data-tab="cv" type="button">
-              <span class="segment__well"><span class="led" aria-hidden="true"></span><span class="t-button">CV</span></span>
+              <span class="led" aria-hidden="true"></span><span class="t-button">CV</span>
             </button>
           </div>
         </header>
@@ -136,12 +136,44 @@ const cvHref = person.cv || "#about";
       };
       const segmented = document.querySelector(".segmented");
       const thumb = segmented.querySelector(".segmented__thumb");
-      const placeThumb = () => {
-        const active = segmented.querySelector(".segment.is-active");
-        thumb.style.setProperty("--thumb-x", active.offsetLeft + "px");
-        thumb.style.width = active.offsetWidth + "px";
+
+      // Thumb motion: a damped spring (slight overshoot, settles fast) with a little
+      // stretch / squash while it travels, like a physical switch lever.
+      const SPRING = { stiffness: 520, damping: 29 };
+      let pos = 0, vel = 0, target = 0, raf = 0, lastT = 0;
+      const paint = () => {
+        const s = Math.min(Math.abs(vel) / 2600, 0.14);
+        thumb.style.transform = `translate3d(${pos}px,0,0) scale(${1 + s},${1 - s * 0.7})`;
       };
-      // e-paper Layout=Media: square image (or placeholder) + title, subtitle, body
+      const tick = (t) => {
+        let dt = Math.min((t - lastT) / 1000, 1 / 30);
+        lastT = t;
+        for (let i = 0; i < 4; i++) {
+          const h = dt / 4;
+          vel += (-SPRING.stiffness * (pos - target) - SPRING.damping * vel) * h;
+          pos += vel * h;
+        }
+        if (Math.abs(vel) < 3 && Math.abs(pos - target) < 0.15) {
+          pos = target; vel = 0; paint(); raf = 0;
+          thumb.classList.remove("is-moving");
+          return;
+        }
+        paint();
+        raf = requestAnimationFrame(tick);
+      };
+      const placeThumb = ({ animate = false } = {}) => {
+        const active = segmented.querySelector(".segment.is-active");
+        thumb.style.width = active.offsetWidth + "px";
+        target = active.offsetLeft;
+        if (!animate || reduceMotion) {
+          cancelAnimationFrame(raf); raf = 0;
+          pos = target; vel = 0; paint();
+          return;
+        }
+        thumb.classList.add("is-moving");
+        if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick); }
+      };
+// e-paper Layout=Media: square image (or placeholder) + title, subtitle, body
       const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, ...(text != null ? { textContent: text } : {}) });
       const renderProject = (target, p) => {
         const image = el("div", "epaper__image" + (p.image ? "" : " is-placeholder"));
@@ -162,19 +194,14 @@ const cvHref = person.cv || "#about";
           s.classList.toggle("is-active", on);
           s.setAttribute("aria-selected", String(on));
         });
-        placeThumb();
+        placeThumb({ animate: true });
         render(aboutText, about[tab]);
       };
       segs.forEach((s) => s.addEventListener("click", () => selectTab(s.dataset.tab)));
-      // position without animation on load / font swap / resize, then enable sliding
+      // position without animation on load / font swap / resize
       placeThumb();
-      document.fonts?.ready.then(placeThumb);
-      requestAnimationFrame(() => requestAnimationFrame(() => segmented.classList.remove("no-anim")));
-      new ResizeObserver(() => {
-        segmented.classList.add("no-anim");
-        placeThumb();
-        requestAnimationFrame(() => segmented.classList.remove("no-anim"));
-      }).observe(segmented);
+      document.fonts?.ready.then(() => placeThumb());
+      new ResizeObserver(() => placeThumb()).observe(segmented);
 
       // Contact: document key shows the CV tab (until a CV file is linked)
       document.querySelector('[data-action="show-cv"]')?.addEventListener("click", (e) => {
