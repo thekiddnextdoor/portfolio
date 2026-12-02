@@ -343,9 +343,27 @@
 /* browsers measure the label ~0.5px wider than Figma (trailing letter-spacing); trim it so the
    control is 172px wide like the design */
 .segment .t-button { margin-right: -0.5px; }
-/* the new LED lights as the thumb is about to land; the old one drops straight away */
-.segment .led { transition: background 0.132s ease, box-shadow 0.132s ease; }
-.segment.is-active .led { transition-delay: 0.176s; }
+/* LED: the orange light is a layer that fades in over the grey one, so it goes straight from
+   grey to orange (a gradient can't cross-fade into a flat colour: it flashed white).
+   The new LED lights as the thumb is about to land; the old one drops straight away. */
+.segment .led {
+  position: relative;
+  background: var(--led-off);
+  box-shadow: var(--led-off-shading);
+  transition: none;
+}
+.segment .led::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--icon-accent);
+  box-shadow: var(--led-on-shading);
+  opacity: 0;
+  transition: opacity 0.132s ease;
+}
+.segment.is-active .led { background: var(--led-off); box-shadow: var(--led-off-shading); } /* beat the generic "on" rule: only the overlay turns orange */
+.segment.is-active .led::after { opacity: 1; transition-delay: 0.176s; }
 
 /* ================================================================
    E-paper (components/e-paper)
