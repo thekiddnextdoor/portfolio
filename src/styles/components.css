@@ -307,8 +307,8 @@
   box-shadow: var(--key-shadow-up);
   will-change: transform;
   transition:
-    transform 0.42s cubic-bezier(0.5, 0, 0.08, 1), /* short acceleration, long deceleration into the stop */
-    box-shadow 0.2s ease;
+    transform 0.462s cubic-bezier(0.5, 0, 0.08, 1), /* short acceleration, long deceleration into the stop */
+    box-shadow 0.22s ease;
   pointer-events: none;
 }
 .segmented__thumb.no-anim { transition: none; }
@@ -344,8 +344,8 @@
    control is 172px wide like the design */
 .segment .t-button { margin-right: -0.5px; }
 /* the new LED lights as the thumb is about to land; the old one drops straight away */
-.segment .led { transition: background 0.12s ease, box-shadow 0.12s ease; }
-.segment.is-active .led { transition-delay: 0.16s; }
+.segment .led { transition: background 0.132s ease, box-shadow 0.132s ease; }
+.segment.is-active .led { transition-delay: 0.176s; }
 
 /* ================================================================
    E-paper (components/e-paper)
