@@ -60,8 +60,8 @@
   height: var(--key);
   padding: var(--key-pad);
   border-radius: var(--key-radius);
-  background: linear-gradient(var(--element-raised-top), var(--element-raised-bottom));
-  box-shadow: var(--key-shadow-up);
+  background: linear-gradient(var(--element-raised-flat-top), var(--element-raised-flat-bottom));
+  box-shadow: var(--key-shadow-flat);
   cursor: pointer;
   /* press and release use the same spring (no overshoot) */
   transition:
@@ -70,14 +70,18 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-/* pressed surface fades in over the raised one (gradients can't transition) */
+/* a key seated in a tray has no outline: the tray already provides the edge */
+.tray .key { box-shadow: var(--key-shadow-tray); }
+/* pressed surface fades in over the raised one (gradients can't transition);
+   it paints over the key's inset shadows, so it carries the pressed ones itself */
 .key::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(var(--element-tray-bottom), var(--element-tray-top));
+  background: linear-gradient(var(--element-pressed-flat-top), var(--element-pressed-flat-bottom));
+  box-shadow: var(--key-pressed-shading);
   opacity: 0;
   transition: opacity var(--dur-press) var(--ease-press);
 }
@@ -91,8 +95,8 @@
   width: 100%;
   height: 100%;
   border-radius: var(--well-radius);
-  background: linear-gradient(var(--element-inset-top-shallow), var(--element-inset-bottom));
-  box-shadow: var(--well-shading);
+  background: linear-gradient(var(--element-inset-flat-top), var(--element-inset-flat-bottom));
+  box-shadow: var(--key-well-shading);
 }
 .key--round .key__well { border-radius: 50%; }
 /* pressed well: darkens with the key, cross-fading on the same spring (gradients can't transition);
@@ -104,7 +108,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(var(--element-inset-pressed-top), var(--element-inset-pressed-bottom));
+  background: linear-gradient(var(--element-inset-pressed-flat-top), var(--element-inset-pressed-flat-bottom));
   box-shadow: var(--well-shading);
   opacity: 0;
   transition: opacity var(--dur-press) var(--ease-press);
@@ -121,15 +125,16 @@
 
 /* Down: latched (is-pressed) or being pushed (is-down: set by the page script on press and held
    for at least 231ms, so a quick tap still travels all the way in before springing back) */
+/* the whole key moves as one piece; its icon and light travel with it */
 .key.is-pressed,
-.key.is-down {
+.key.is-down,
+.tray .key.is-pressed,
+.tray .key.is-down {
   transform: translateY(1px);
   box-shadow: var(--key-shadow-down);
 }
 .key.is-pressed::before,
 .key.is-down::before { opacity: 1; }
-.key.is-pressed .icon,
-.key.is-down .icon { transform: translateY(1px); }
 
 /* Joined keys inside a group: outer ends keep the key radius, joins are 4px */
 .tray--group .key { border-radius: var(--join-radius); }
@@ -158,8 +163,8 @@
 .led { width: 6px; height: 6px; }
 .key__well .led {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
+  right: 6.5px;
+  bottom: 6.5px;
   width: 5px;
   height: 5px;
 }
@@ -328,7 +333,7 @@
   width: 80px;
   border-radius: 14.67px;
   background: linear-gradient(var(--element-raised-top), var(--element-raised-bottom));
-  box-shadow: var(--key-shadow-up);
+  box-shadow: var(--thumb-shadow);
   will-change: transform;
   transition: transform 0.462s cubic-bezier(0.5, 0, 0.08, 1); /* short acceleration, long deceleration into the stop */
   pointer-events: none;
