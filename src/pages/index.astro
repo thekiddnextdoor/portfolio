@@ -103,7 +103,9 @@ const cvHref = person.cv || "#about";
             <p class="t-title-sm-medium about__subtitle">{person.subtitle.toUpperCase()}</p>
           </div>
           <div class="segmented" role="tablist" aria-label="About sections">
-            <span class="segmented__thumb" aria-hidden="true"></span>
+            <span class="segmented__thumb" aria-hidden="true">
+              <span class="grip">{[6, 7, 6].map((n) => <span class="grip__row">{Array.from({ length: n }, () => <span class="grip__bump" />)}</span>)}</span>
+            </span>
             <button class="segment is-active" role="tab" aria-selected="true" data-tab="about" type="button">
               <span class="led" aria-hidden="true"></span><span class="t-button">About</span>
             </button>

@@ -325,7 +325,7 @@
 .about__title p { margin: 0; }
 .about__subtitle { margin-top: 4px !important; color: var(--text-secondary); }
 
-/* components/segmented-slider: tray (28) + raised thumb (24) with the LED / label of each
+/* components/segmented-slider: tray (28) + raised thumb (24, with a grip) with the LED / label of each
    segment underneath. Segments share one width (min 80). */
 .segmented {
   position: relative;
@@ -359,13 +359,21 @@
   pointer-events: none;
 }
 .segmented__thumb.no-anim { transition: none; }
-.segmented__thumb::after {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border-radius: 8.67px;
-  background: linear-gradient(var(--light-angle, 180deg), var(--element-inset-top-shallow), var(--element-inset-bottom));
-  box-shadow: var(--well-shading);
+/* grip: 3 px bumps in rows of 6 / 7 / 6, the middle row offset half a step (Figma: 39 x 13, gaps 3 and 2).
+   Each bump takes the thumb's light direction (--ux, --uy, --light-angle are inherited from it). */
+.segmented__thumb { display: flex; align-items: center; justify-content: center; }
+.grip { display: flex; flex-direction: column; gap: 2px; }
+.grip__row { display: flex; gap: 3px; padding: 0 3px; }
+.grip__row:nth-child(2) { padding: 0; }
+.grip__bump {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(var(--light-angle, 180deg), var(--element-raised-top), var(--element-raised-bottom));
+  box-shadow:
+    calc(var(--ux) * var(--grip-depth)) calc(var(--uy) * var(--grip-depth)) var(--grip-blur) rgb(28 27 25 / calc(var(--grip-ink) * var(--light-boost))),
+    inset calc(var(--ux) * var(--grip-depth)) calc(var(--uy) * var(--grip-depth)) var(--grip-light-blur) rgb(255 255 255 / var(--grip-light)),
+    inset calc(var(--ux) * -1 * var(--grip-depth)) calc(var(--uy) * -1 * var(--grip-depth)) var(--grip-edge-blur) rgb(28 27 25 / calc(var(--grip-edge-ink) * var(--light-boost)));
 }
 
 .segment {
@@ -761,4 +769,10 @@
     inset calc(var(--ux) * var(--press-depth)) calc(var(--uy) * var(--press-depth)) var(--press-blur) rgb(28 27 25 / var(--press-ink)),
     inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0 rgb(255 255 255 / 0.6);
 }
-.segmented__thumb { --thumb-shadow: var(--lift-shadow); }
+.segmented__thumb {
+  --thumb-shadow:
+    calc(var(--ux) * var(--thumb-1-depth)) calc(var(--uy) * var(--thumb-1-depth)) var(--thumb-1-blur) rgb(28 27 25 / calc(var(--thumb-1-ink) * var(--light-boost))),
+    calc(var(--ux) * var(--thumb-2-depth)) calc(var(--uy) * var(--thumb-2-depth)) var(--thumb-2-blur) rgb(28 27 25 / calc(var(--thumb-2-ink) * var(--light-boost))),
+    calc(var(--ux) * var(--thumb-3-depth)) calc(var(--uy) * var(--thumb-3-depth)) var(--thumb-3-blur) rgb(28 27 25 / calc(var(--thumb-3-ink) * var(--light-boost))),
+    calc(var(--ux) * var(--thumb-4-depth)) calc(var(--uy) * var(--thumb-4-depth)) var(--thumb-4-blur) var(--thumb-4-spread) rgb(28 27 25 / calc(var(--thumb-4-ink) * var(--light-boost)));
+}
