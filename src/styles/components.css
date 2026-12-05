@@ -21,15 +21,35 @@
 .tile { flex: none; }
 
 /* ================================================================
-   Tile (Elevation/Tile Beveled Sharp, surface/panel gradient)
+   Tile: flat material, lit by the scene light. Its gradient, bevel and shadows run away from the
+   light (--light-angle, --sx, --sy from scripts/light.ts); the defaults are light from straight above.
 ================================================================ */
 .tile {
+  --sx: 0;
+  --sy: 0.5;
   position: relative;
   height: 360px;
   padding: var(--tile-pad);
   border-radius: var(--tile-radius);
-  background: linear-gradient(var(--surface-panel-top), var(--surface-panel-bottom));
-  box-shadow: var(--elevation-tile), var(--bevel-sharp);
+  background: linear-gradient(var(--light-angle, 180deg), var(--surface-flat-tile), var(--surface-tile-far));
+  box-shadow:
+    calc(var(--sx) * 2px) calc(0.6px + var(--sy) * 1px) 2.3px rgb(28 27 25 / 0.06),
+    calc(var(--sx) * 7px) calc(2px + var(--sy) * 5px) 9.2px rgb(28 27 25 / 0.05),
+    calc(var(--sx) * 18px) calc(6px + var(--sy) * 14px) 27.6px rgb(28 27 25 / 0.07),
+    calc(var(--sx) * 46px) calc(16px + var(--sy) * 38px) 73.6px -9.2px rgb(28 27 25 / 0.1),
+    inset calc(var(--sx) * 1.5px) calc(0.5px + var(--sy) * 1px) 0 #fff,
+    inset calc(var(--sx) * -1.5px) calc(-0.5px - var(--sy) * 1px) 0 rgb(28 27 25 / 0.14),
+    inset 0 0 0 1px rgb(28 27 25 / 0.06);
+}
+/* the one light source, laid over the whole scene */
+.scene-light {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background: radial-gradient(90vw 120vh at var(--light-x, 50vw) var(--light-y, -10vh),
+    #fff 0%, var(--scene-light-near) 35%, var(--scene-light-mid) 68%, var(--scene-light-far) 100%);
 }
 
 /* ================================================================
@@ -40,7 +60,7 @@
   gap: 2px;
   padding: 2px;
   border-radius: calc(var(--key-radius) + 2px);
-  background: linear-gradient(var(--element-tray-top), var(--element-tray-bottom));
+  background: linear-gradient(var(--light-angle, 180deg), var(--element-tray-top), var(--element-tray-bottom));
   box-shadow: var(--tray-shading);
   flex: none;
 }
@@ -60,7 +80,7 @@
   height: var(--key);
   padding: var(--key-pad);
   border-radius: var(--key-radius);
-  background: linear-gradient(var(--element-raised-flat-top), var(--element-raised-flat-bottom));
+  background: linear-gradient(var(--light-angle, 180deg), var(--element-raised-flat-top), var(--element-raised-flat-bottom));
   box-shadow: var(--key-shadow-flat);
   cursor: pointer;
   /* press and release use the same spring (no overshoot) */
@@ -80,7 +100,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(var(--element-pressed-flat-top), var(--element-pressed-flat-bottom));
+  background: linear-gradient(var(--light-angle, 180deg), var(--element-pressed-flat-top), var(--element-pressed-flat-bottom));
   box-shadow: var(--key-pressed-shading);
   opacity: 0;
   transition: opacity var(--dur-press) var(--ease-press);
@@ -95,7 +115,7 @@
   width: 100%;
   height: 100%;
   border-radius: var(--well-radius);
-  background: linear-gradient(var(--element-inset-flat-top), var(--element-inset-flat-bottom));
+  background: linear-gradient(var(--light-angle, 180deg), var(--element-inset-flat-top), var(--element-inset-flat-bottom));
   box-shadow: var(--key-well-shading);
 }
 .key--round .key__well { border-radius: 50%; }
@@ -108,7 +128,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(var(--element-inset-pressed-flat-top), var(--element-inset-pressed-flat-bottom));
+  background: linear-gradient(var(--light-angle, 180deg), var(--element-inset-pressed-flat-top), var(--element-inset-pressed-flat-bottom));
   box-shadow: var(--well-shading);
   opacity: 0;
   transition: opacity var(--dur-press) var(--ease-press);
@@ -321,7 +341,7 @@
   inset: 0 0 auto 0;
   height: 28px;
   border-radius: 16.67px;
-  background: linear-gradient(var(--element-tray-top), var(--element-tray-bottom));
+  background: linear-gradient(var(--light-angle, 180deg), var(--element-tray-top), var(--element-tray-bottom));
   box-shadow: var(--tray-shading);
 }
 /* the raised key that travels between segments (motion is driven from index.astro) */
@@ -332,7 +352,7 @@
   height: 24px;
   width: 80px;
   border-radius: 14.67px;
-  background: linear-gradient(var(--element-raised-top), var(--element-raised-bottom));
+  background: linear-gradient(var(--light-angle, 180deg), var(--element-raised-top), var(--element-raised-bottom));
   box-shadow: var(--thumb-shadow);
   will-change: transform;
   transition: transform 0.462s cubic-bezier(0.5, 0, 0.08, 1); /* short acceleration, long deceleration into the stop */
@@ -344,7 +364,7 @@
   position: absolute;
   inset: 6px;
   border-radius: 8.67px;
-  background: linear-gradient(var(--element-inset-top-shallow), var(--element-inset-bottom));
+  background: linear-gradient(var(--light-angle, 180deg), var(--element-inset-top-shallow), var(--element-inset-bottom));
   box-shadow: var(--well-shading);
 }
 
@@ -692,3 +712,53 @@
   .snake__over-title { font-size: 16px; }
   .snake__final { font-size: 32px; }
 }
+
+/* ================================================================
+   Depth of buttons, trays and slider
+   One rule per shadow, built from the depth values in global.css. --ux, --uy is the direction away
+   from the light (set per element by scripts/light.ts); the default is straight down.
+   Raised parts: bright edge towards the light, shadow cast away. Recesses: the reverse.
+================================================================ */
+.tray, .key, .segmented, .segmented__thumb {
+  --ux: 0;
+  --uy: 1;
+  --lift-shadow:
+    calc(var(--ux) * var(--lift-1-depth)) calc(var(--uy) * var(--lift-1-depth)) var(--lift-1-blur) rgb(28 27 25 / calc(var(--lift-1-ink) * var(--light-boost))),
+    calc(var(--ux) * var(--lift-2-depth)) calc(var(--uy) * var(--lift-2-depth)) var(--lift-2-blur) rgb(28 27 25 / calc(var(--lift-2-ink) * var(--light-boost))),
+    calc(var(--ux) * var(--lift-3-depth)) calc(var(--uy) * var(--lift-3-depth)) var(--lift-3-blur) rgb(28 27 25 / calc(var(--lift-3-ink) * var(--light-boost))),
+    calc(var(--ux) * var(--lift-4-depth)) calc(var(--uy) * var(--lift-4-depth)) var(--lift-4-blur) -2px rgb(28 27 25 / calc(var(--lift-4-ink) * var(--light-boost)));
+  --tray-shading:
+    inset calc(var(--ux) * var(--tray-depth)) calc(var(--uy) * var(--tray-depth)) var(--tray-blur) rgb(28 27 25 / var(--tray-ink)),
+    calc(var(--ux) * 1px) calc(var(--uy) * 1px) 0 #fff;
+  --well-shading:
+    inset calc(var(--ux) * var(--well-depth)) calc(var(--uy) * var(--well-depth)) var(--well-blur) rgb(28 27 25 / var(--well-ink)),
+    inset calc(var(--ux) * -0.75px) calc(var(--uy) * -0.75px) 0.75px rgb(255 255 255 / 0.8);
+  --key-well-shading:
+    inset calc(var(--ux) * var(--well-depth)) calc(var(--uy) * var(--well-depth)) var(--well-blur) rgb(28 27 25 / var(--well-ink)),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0.75px #fff;
+}
+/* the three key states keep matching layer lists so they animate smoothly */
+.key {
+  --key-shadow-flat:
+    var(--lift-shadow),
+    inset 0 0 0 1px rgb(28 27 25 / calc(var(--rim-outline-ink) * var(--light-boost))),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0 rgb(28 27 25 / calc(var(--rim-edge-ink) * var(--light-boost))),
+    inset calc(var(--ux) * var(--rim-light-depth)) calc(var(--uy) * var(--rim-light-depth)) 0 #fff;
+  --key-shadow-tray:
+    var(--lift-shadow),
+    inset 0 0 0 1px rgb(28 27 25 / 0),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0 rgb(28 27 25 / calc(var(--seated-edge-ink) * var(--light-boost))),
+    inset calc(var(--ux) * var(--seated-light-depth)) calc(var(--uy) * var(--seated-light-depth)) 0 #fff;
+  --key-shadow-down:
+    calc(var(--ux) * 0.5px) calc(var(--uy) * 0.5px) 0.5px rgb(28 27 25 / calc(var(--press-drop-ink) * var(--light-boost))),
+    calc(var(--ux) * 0.5px) calc(var(--uy) * 0.5px) 1px rgb(28 27 25 / 0),
+    calc(var(--ux) * 1px) calc(var(--uy) * 1px) 2px rgb(28 27 25 / 0),
+    calc(var(--ux) * 2px) calc(var(--uy) * 2px) 4px -2px rgb(28 27 25 / 0),
+    inset 0 0 0 1px rgb(28 27 25 / 0),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0 rgb(255 255 255 / 0.6),
+    inset calc(var(--ux) * var(--press-depth)) calc(var(--uy) * var(--press-depth)) var(--press-blur) rgb(28 27 25 / calc(var(--press-ink) * var(--light-boost)));
+  --key-pressed-shading:
+    inset calc(var(--ux) * var(--press-depth)) calc(var(--uy) * var(--press-depth)) var(--press-blur) rgb(28 27 25 / var(--press-ink)),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0 rgb(255 255 255 / 0.6);
+}
+.segmented__thumb { --thumb-shadow: var(--lift-shadow); }
