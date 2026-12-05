@@ -45,7 +45,6 @@ const render = () => {
     tile.style.setProperty("--sx", clamp(dx * 1.6, -1, 1).toFixed(3));
     tile.style.setProperty("--sy", clamp(dy, -0.4, 1.2).toFixed(3));
     tile.style.setProperty("--light-angle", `${((Math.atan2(dx * vw, -dy * vh) * 180) / Math.PI).toFixed(1)}deg`);
-    tile.classList.add("is-lit");
   });
   // buttons, trays and slider: each lit from its own direction
   const spots = parts.map((el) => el.getBoundingClientRect());
@@ -58,7 +57,6 @@ const render = () => {
     el.style.setProperty("--ux", (vx / len).toFixed(3));
     el.style.setProperty("--uy", (vy / len).toFixed(3));
     el.style.setProperty("--light-angle", `${((Math.atan2(vx, -vy) * 180) / Math.PI).toFixed(1)}deg`);
-    el.classList.add("lit");
   });
   cut(vw, vh);
 };
