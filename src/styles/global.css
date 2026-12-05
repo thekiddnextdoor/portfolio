@@ -7,6 +7,14 @@
 
   /* background */
   --background-default: #ffffff;
+  /* flat surface colours; all lighting comes from the scene light */
+  --surface-flat-background: #fdfdfc;
+  --surface-flat-tile: #fdfcf9;
+  --surface-tile-far: #f4f2ee; /* side of a tile turned away from the light */
+  /* what the light multiplies onto the scene, from the source outwards */
+  --scene-light-near: #ffffff;
+  --scene-light-mid: #f9f9f8;
+  --scene-light-far: #ececeb;
   --surface-panel-top: #faf9f7;
   --surface-panel-bottom: #f0eeea;
   --element-raised-top: #fdfcfa;
@@ -143,17 +151,19 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--surface-flat-background);
 }
 
 body {
   margin: 0;
-  background: var(--background-default);
+  background: var(--surface-flat-background);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
 
 /* ------------------------------ text styles ------------------------------ */
 .t-title-base-strong {

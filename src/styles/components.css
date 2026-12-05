@@ -31,6 +31,30 @@
   background: linear-gradient(var(--surface-panel-top), var(--surface-panel-bottom));
   box-shadow: var(--elevation-tile), var(--bevel-sharp);
 }
+/* flat face; bevel and shadows are cast away from the scene light (--sx, --sy from scripts/light.ts) */
+.tile { background: var(--surface-flat-tile); }
+.tile.is-lit {
+  /* the gradient runs away from the light (--light-angle from scripts/light.ts) */
+  background: linear-gradient(var(--light-angle, 180deg), var(--surface-flat-tile), var(--surface-tile-far));
+  box-shadow:
+    calc(var(--sx) * 2px) calc(0.6px + var(--sy) * 1px) 2.3px rgb(28 27 25 / 0.06),
+    calc(var(--sx) * 7px) calc(2px + var(--sy) * 5px) 9.2px rgb(28 27 25 / 0.05),
+    calc(var(--sx) * 18px) calc(6px + var(--sy) * 14px) 27.6px rgb(28 27 25 / 0.07),
+    calc(var(--sx) * 46px) calc(16px + var(--sy) * 38px) 73.6px -9.2px rgb(28 27 25 / 0.1),
+    inset calc(var(--sx) * 1.5px) calc(0.5px + var(--sy) * 1px) 0 #fff,
+    inset calc(var(--sx) * -1.5px) calc(-0.5px - var(--sy) * 1px) 0 rgb(28 27 25 / 0.14),
+    inset 0 0 0 1px rgb(28 27 25 / 0.06);
+}
+/* the one light source, laid over the whole scene */
+.scene-light {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background: radial-gradient(90vw 120vh at var(--light-x, 50vw) var(--light-y, -10vh),
+    #fff 0%, var(--scene-light-near) 35%, var(--scene-light-mid) 68%, var(--scene-light-far) 100%);
+}
 
 /* ================================================================
    Tray (recessed channel) — single key or group
@@ -692,3 +716,62 @@
   .snake__over-title { font-size: 16px; }
   .snake__final { font-size: 32px; }
 }
+
+/* ================================================================
+   Buttons, trays and slider under the scene light
+   Same material as the tiles; every gradient, edge and shadow follows the direction from the light
+   to that part (--ux, --uy: unit vector; --light-angle; set by scripts/light.ts).
+   Raised parts: bright edge towards the light, shadow cast away. Recesses: the reverse.
+================================================================ */
+.lit {
+  --tray-shading:
+    inset calc(var(--ux) * 2px) calc(var(--uy) * 2px) 4px rgb(28 27 25 / 0.14),
+    calc(var(--ux) * 1px) calc(var(--uy) * 1px) 0 #fff;
+  --well-shading:
+    inset calc(var(--ux) * 1.5px) calc(var(--uy) * 1.5px) 4.5px rgb(28 27 25 / 0.07),
+    inset calc(var(--ux) * -0.75px) calc(var(--uy) * -0.75px) 0.75px rgb(255 255 255 / 0.8);
+  --key-well-shading:
+    inset calc(var(--ux) * 1.5px) calc(var(--uy) * 1.5px) 4.5px rgb(28 27 25 / 0.07),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0.75px #fff;
+  --key-pressed-shading:
+    inset calc(var(--ux) * 1.5px) calc(var(--uy) * 1.5px) 3px rgb(28 27 25 / 0.16),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0 rgb(255 255 255 / 0.6);
+  --thumb-shadow:
+    calc(var(--ux) * 0.5px) calc(var(--uy) * 0.5px) 1px rgb(28 27 25 / 0.069),
+    calc(var(--ux) * 1.5px) calc(var(--uy) * 1.5px) 3px rgb(28 27 25 / 0.057),
+    calc(var(--ux) * 4px) calc(var(--uy) * 4px) 8px rgb(28 27 25 / 0.069),
+    calc(var(--ux) * 10px) calc(var(--uy) * 10px) 20px -2px rgb(28 27 25 / 0.092);
+}
+.key.lit {
+  --key-shadow-flat:
+    calc(var(--ux) * 0.5px) calc(var(--uy) * 0.5px) 1px rgb(28 27 25 / 0.069),
+    calc(var(--ux) * 1.5px) calc(var(--uy) * 1.5px) 3px rgb(28 27 25 / 0.057),
+    calc(var(--ux) * 4px) calc(var(--uy) * 4px) 8px rgb(28 27 25 / 0.069),
+    calc(var(--ux) * 10px) calc(var(--uy) * 10px) 20px -2px rgb(28 27 25 / 0.092),
+    inset 0 0 0 1px rgb(28 27 25 / 0.127),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0 rgb(28 27 25 / 0.161),
+    inset calc(var(--ux) * 2px) calc(var(--uy) * 2px) 0 #fff;
+  --key-shadow-tray:
+    calc(var(--ux) * 0.5px) calc(var(--uy) * 0.5px) 1px rgb(28 27 25 / 0.069),
+    calc(var(--ux) * 1.5px) calc(var(--uy) * 1.5px) 3px rgb(28 27 25 / 0.057),
+    calc(var(--ux) * 4px) calc(var(--uy) * 4px) 8px rgb(28 27 25 / 0.069),
+    calc(var(--ux) * 10px) calc(var(--uy) * 10px) 20px -2px rgb(28 27 25 / 0.092),
+    inset 0 0 0 1px rgb(28 27 25 / 0),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0 rgb(28 27 25 / 0.069),
+    inset calc(var(--ux) * 1px) calc(var(--uy) * 1px) 0 #fff;
+  --key-shadow-down:
+    calc(var(--ux) * 0.5px) calc(var(--uy) * 0.5px) 0.5px rgb(28 27 25 / 0.092),
+    calc(var(--ux) * 0.5px) calc(var(--uy) * 0.5px) 1px rgb(28 27 25 / 0),
+    calc(var(--ux) * 1px) calc(var(--uy) * 1px) 2px rgb(28 27 25 / 0),
+    calc(var(--ux) * 2px) calc(var(--uy) * 2px) 4px -2px rgb(28 27 25 / 0),
+    inset 0 0 0 1px rgb(28 27 25 / 0),
+    inset calc(var(--ux) * -1px) calc(var(--uy) * -1px) 0 rgb(255 255 255 / 0.6),
+    inset calc(var(--ux) * 1.5px) calc(var(--uy) * 1.5px) 3px rgb(28 27 25 / 0.184);
+  background: linear-gradient(var(--light-angle), var(--element-raised-flat-top), var(--element-raised-flat-bottom));
+}
+.key.lit::before { background: linear-gradient(var(--light-angle), var(--element-pressed-flat-top), var(--element-pressed-flat-bottom)); }
+.key.lit .key__well { background: linear-gradient(var(--light-angle), var(--element-inset-flat-top), var(--element-inset-flat-bottom)); }
+.key.lit .key__well::before { background: linear-gradient(var(--light-angle), var(--element-inset-pressed-flat-top), var(--element-inset-pressed-flat-bottom)); }
+.tray.lit, .segmented.lit::before { background: linear-gradient(var(--light-angle), var(--element-tray-top), var(--element-tray-bottom)); }
+.segmented__thumb.lit { background: linear-gradient(var(--light-angle), var(--element-raised-top), var(--element-raised-bottom)); }
+.segmented__thumb.lit::after { background: linear-gradient(var(--light-angle), var(--element-inset-top-shallow), var(--element-inset-bottom)); }

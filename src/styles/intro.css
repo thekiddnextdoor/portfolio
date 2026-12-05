@@ -15,7 +15,7 @@ html.at-start { overflow: hidden; }
 .power-block { position: relative; flex: none; width: 180px; height: 240px; padding: 0; border-radius: 40px; }
 .power-block .tray { position: absolute; left: 44px; top: 74px; }
 .power-block .key { --key: 88px; }
-.power-block .power { position: absolute; right: 24px; bottom: 23px; }
+.power-block .power { position: absolute; right: 24px; bottom: 24px; }
 .power-block .power__label { font: 500 10px/13px var(--font-sans); margin-right: -0.12em; } /* Figma: Medium 10, 12% tracking; trim trailing tracking */
 
 /* indicator: off, then flickers, then glows (orange layer over the grey lens) */
