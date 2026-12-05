@@ -61,12 +61,20 @@
   --lift-2-depth: 1.5px; --lift-2-blur: 3px;  --lift-2-ink: 0.05;
   --lift-3-depth: 4px;   --lift-3-blur: 8px;  --lift-3-ink: 0.06;
   --lift-4-depth: 10px;  --lift-4-blur: 20px; --lift-4-ink: 0.08;
+  /* drop shadows of the slider thumb with grip (Elevation/Thumb Grip: Elevation/Button with 40 % more lift, 30 % more ink) */
+  --thumb-1-depth: 0.7px; --thumb-1-blur: 1.4px;  --thumb-1-ink: 0.078;
+  --thumb-2-depth: 2.1px; --thumb-2-blur: 4.2px;  --thumb-2-ink: 0.065;
+  --thumb-3-depth: 5.6px; --thumb-3-blur: 11.2px; --thumb-3-ink: 0.078;
+  --thumb-4-depth: 14px;  --thumb-4-blur: 28px;   --thumb-4-ink: 0.104; --thumb-4-spread: -2.8px;
   /* key rim: free-standing (Elevation/Button Beveled Sharp) and seated in a tray (Button Beveled In Tray) */
   --rim-outline-ink: 0.11; --rim-edge-ink: 0.14; --rim-light-depth: 2px;
   --seated-edge-ink: 0.06; --seated-light-depth: 1px;
   /* pressed key */
   --press-depth: 1.5px; --press-blur: 3px; --press-ink: 0.16; --press-drop-ink: 0.08;
-  /* recesses: key and thumb wells, trays */
+  /* grip bumps on the slider thumb (Figma: 3 px, drop 0.5 / 0.75 at 22 %, white top 0.5 / 0.25 at 90 %, ink bottom 0.5 / 0.5 at 12 %) */
+  --grip-depth: 0.5px; --grip-blur: 0.75px; --grip-ink: 0.22;
+  --grip-light-blur: 0.25px; --grip-light: 0.9; --grip-edge-blur: 0.5px; --grip-edge-ink: 0.12;
+  /* recesses: key wells, trays */
   --well-depth: 1.5px; --well-blur: 4.5px; --well-ink: 0.07;
   --tray-depth: 2px;   --tray-blur: 4px;   --tray-ink: 0.14;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
