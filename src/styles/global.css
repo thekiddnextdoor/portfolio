@@ -9,28 +9,28 @@
   --background-default: #ffffff;
   /* flat surface colours; all lighting comes from the scene light */
   --surface-flat-background: #fdfdfc;
-  --surface-flat-tile: #fdfcf9;
-  --surface-tile-far: #f4f2ee; /* side of a tile turned away from the light */
+  --surface-flat-tile: #f6f5ed;
+  --surface-tile-far: #edebe1; /* side of a tile turned away from the light */
   /* what the light multiplies onto the scene, from the source outwards */
   --scene-light-near: #ffffff;
   --scene-light-mid: #f9f9f8;
   --scene-light-far: #ececeb;
-  --element-raised-top: #fdfcfa;
-  --element-raised-bottom: #eceae5;
-  --element-inset-top: #e9e7e2;
-  --element-inset-top-shallow: #edebe7; /* top of the key and slider wells */
+  --element-raised-top: #f1f0e8;
+  --element-raised-bottom: #eae8de;
+  --element-inset-top: #dddbd0;
+  --element-inset-top-shallow: #e1dfd5; /* top of the key and slider wells */
   /* components/button, Surface = Flat */
-  --element-raised-flat-top: #f8f6f3;
-  --element-raised-flat-bottom: #f4f1ee;
-  --element-pressed-flat-top: #e9e7e2;
-  --element-pressed-flat-bottom: #e6e4dd;
-  --element-inset-flat-top: #e9e6e1;
-  --element-inset-flat-bottom: #f9f8f5;
-  --element-inset-pressed-flat-top: #e5e3df;
-  --element-inset-pressed-flat-bottom: #f2f1ed;
-  --element-inset-bottom: #f8f7f4;
-  --element-tray-top: #e2dfd9;
-  --element-tray-bottom: #eceae5;
+  --element-raised-flat-top: #efede5;
+  --element-raised-flat-bottom: #eeebe3;
+  --element-pressed-flat-top: #e0ded4;
+  --element-pressed-flat-bottom: #e0ded2;
+  --element-inset-flat-top: #e9e6dd;
+  --element-inset-flat-bottom: #f0eee6;
+  --element-inset-pressed-flat-top: #dcdad1;
+  --element-inset-pressed-flat-bottom: #ecebe2;
+  --element-inset-bottom: #f6f5ed;
+  --element-tray-top: #d9d6cb;
+  --element-tray-bottom: #e6e4da;
   --paper-screen-top: #e6e5df;
   --paper-screen-bottom: #dddcd5;
   --paper-bezel-top: #5c5a55;
